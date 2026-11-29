@@ -23,4 +23,5 @@ cd $env.FILE_PWD
 # reasonably rely on those (e.g., editor extensions on editors).
 run ([installs install.nu] | path join)
 run ([editors install.nu] | path join)
+run ([shell install.nu] | path join)
 run ([system install.nu] | path join)
