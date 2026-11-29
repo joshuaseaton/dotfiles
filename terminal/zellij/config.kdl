@@ -72,6 +72,11 @@ mouse_hover_effects false
 // Default: "ask"
 //
 nested_session_handling "descend"
+
+// Whether to show the indicator of other running sessions in the tab bar.
+// Default: true
+//
+session_indicator false
  
 // Whether to show tips on startup
 // Default: true
