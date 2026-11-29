@@ -12,15 +12,31 @@
 [ -z "${DOTFILES_RC_SOURCED:-}" ] || return 0
 DOTFILES_RC_SOURCED=1
 
-# Set the PATH as configured in Nushell.
-set_path_from_nu () {
-    nu="${HOME}/.cargo/bin/nu"
-    if [ -f "${nu}" ]; then
-        PATH="$("${nu}" --login --commands "do \$env.ENV_CONVERSIONS.PATH.to_string \$env.PATH")"
-        export PATH
-    fi
-    unset nu
-}
+# Everything below defers to Nushell, so there is nothing to do without it.
+nu="${HOME}/.cargo/bin/nu"
+if [ -x "${nu}" ]; then
+    # Set the PATH as configured in Nushell.
+    PATH="$("${nu}" --login --commands "do \$env.ENV_CONVERSIONS.PATH.to_string \$env.PATH")"
+    export PATH
 
-set_path_from_nu
+    # Hand an interactive SSH session over to Nushell, attached to the zellij
+    # session reserved for SSH logins. When that is left normally, so is this
+    # shell; if it cannot be started, this shell carries on as the fallback.
+    #
+    # The conditions:
+    #   - interactive: not scripts or `ssh <host> <command>`
+    #   - SSH_TTY: an SSH session that has a terminal
+    #   - no ZELLIJ: not already inside the session that this starts, whose
+    #     panes inherit SSH_TTY
+    #
+    # `ssh -t <host> sh` sidesteps this, as that does not read the startup
+    # files.
+    case "$-" in *i*)
+        if [ -n "${SSH_TTY:-}" ] && [ -z "${ZELLIJ:-}" ] &&
+            "${nu}" --login --commands zellij-ssh-start; then
+            exit
+        fi ;;
+    esac
+fi
+unset nu
 

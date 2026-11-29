@@ -45,6 +45,13 @@ keybinds clear-defaults=true {
         // Session
         //
         bind "Alt q" { Detach; }
+
+        //
+        // Nested sessions (e.g., one over SSH)
+        //
+        // "g" for guest (the nested session) and "h" for host (this one).
+        bind "Alt g" { FocusGuestSession; }
+        bind "Alt h" { FocusHostSession; }
     }
 }
  
@@ -58,6 +65,13 @@ default_shell "nu"
 // Default: true
 //
 mouse_hover_effects false
+
+// How to handle a nested zellij session detected inside a pane: "ask",
+// "fullscreen", "descend" (always send keybindings to the nested session when
+// its pane is focused), or "never".
+// Default: "ask"
+//
+nested_session_handling "descend"
  
 // Whether to show tips on startup
 // Default: true
