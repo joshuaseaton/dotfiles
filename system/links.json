@@ -3,5 +3,9 @@
     "source": "macos/hammerspoon/init.lua",
     "target": ".hammerspoon/init.lua",
     "os": "macos"
+  },
+  {
+    "source": "ssh/defaults.conf",
+    "target": ".ssh/config.d/defaults.conf"
   }
 ]
