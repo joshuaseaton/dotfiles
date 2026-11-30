@@ -4,7 +4,7 @@ export def main [] {
     match $nu.os-info.name {
         linux => {
             if $in == null {
-                ^xclip -o
+                ^xclip -o -selection clipboard
             } else {
                 $in | ^xclip -selection clipboard
             }

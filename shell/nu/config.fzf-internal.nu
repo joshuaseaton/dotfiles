@@ -2,6 +2,8 @@
 # An alternate config used internally in the definition of fzf bindings.
 #
 
+use lib/clipboard.nu
+
 const DEFAULT_STATE = {hidden: false, open: false}
 
 const FIND_WITHOUT_HIDDEN = "fd --type f --follow --exclude .git --exclude .jj"
@@ -37,10 +39,7 @@ export def fzf-internal-dispatch-enter []: nothing -> string {
     let command = if $state.open {
         $"^($env.EDITOR | split words | first) {+}"
     } else {
-        match $nu.os-info.name {
-            linux => "[{+}] | str join (char newline) | ^xclip -selection clipboard",
-            macos => "[{+}] | str join (char newline) | ^pbcopy",
-        }
+        "[{+}] | str join (char newline) | clipboard"
     }
     $"become<($command)>"
 }
