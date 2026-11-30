@@ -5,7 +5,7 @@ export def main [
     ...words: string,  # The word or phrase to look up
     --phonetics,  # If passed the phonetics will be returned instead of the definitions
 ] {
-  let url = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + ($words | str join %20)
+  let url = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + ($words | str join " " | url encode)
   let result = http get --full --allow-errors $url
   match $result.status {
     200 => {}

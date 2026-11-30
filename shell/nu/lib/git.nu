@@ -66,7 +66,7 @@ export def --wrapped "status" [...args] {
     let header_args = if ($rebase_merge | path exists) {
         let head_name = open ([$rebase_merge head-name] | path join) | str trim | str replace "refs/heads/" ""
         let onto_short = open ([$rebase_merge onto] | path join) | str trim | ^git rev-parse --short $in | str trim
-        let done = open ([$rebase_merge done] | path join) | lines | where { $in | is-not-empty } | length
+        let done = open ([$rebase_merge done] | path join) | lines | compact --empty | length
         let todo = open ([$rebase_merge git-rebase-todo] | path join) | lines | where { not ($in | str starts-with "#") and ($in | is-not-empty) } | length
         [--header $"rebasing ($head_name) onto ($onto_short) \(($done)/($done + $todo)\)"]
     } else if ($rebase_apply | path exists) {

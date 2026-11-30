@@ -14,8 +14,8 @@ let go_version_before = go version | get version
 let python_version_before = (^python3 --version)
 
 # OS-specific updates.
-match $nu.os-info.name {
-    linux => { run ([ linux update.nu ] | path join) }
+if $nu.os-info.name == linux {
+    run ([ linux update.nu ] | path join)
 }
 
 #

@@ -12,18 +12,14 @@ export def build-info [binary: string] {
         parse --regex '^path\s+(?<path>.*)' |
         get path.0
     let main = $info |
-        where ($it | str starts-with "mod") |
-        if ($in | is-not-empty) {
-            $in |
-            get 0 |
-            parse --regex '^mod\s+(?<module>.*)\s+(?<version>.*)\s+(?<sum>.*)' |
-            get 0
-        }
+        where $it starts-with "mod" |
+        parse --regex '^mod\s+(?<module>.*)\s+(?<version>.*)\s+(?<sum>.*)' |
+        get 0?
     let deps = $info |
-        where ($it | str starts-with "dep") |
+        where $it starts-with "dep" |
         parse --regex '^dep\s+(?<module>.*)\s+(?<version>.*)\s+(?<sum>.*)'
     let settings = $info |
-        where ($it | str starts-with "build") |
+        where $it starts-with "build" |
         parse --regex '^build\s+(?<key>(-|_|[a-z]|[A-Z])+)=(?<value>.*)' |
         select key value |
         sort-by key
@@ -54,7 +50,7 @@ export def installed [] {
 
 # Returns the latest, known stable version of the module.
 export def latest-stable-version [module: string] {
-   versions $module | where not ('-' in $it) | first
+   versions $module | where $it !~ '-' | first
 }
 
 # Outputs the installed go version as a table.

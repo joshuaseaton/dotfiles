@@ -12,7 +12,7 @@ export def installed [] {
         }
     }
     let formulae = $info.formulae |
-        where $it.installed.0.installed_on_request == true |
+        where $it.installed.0.installed_on_request |
         each {|formula|
         {
             name: ($formula.name),

@@ -134,7 +134,7 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
     (defaults write --verbose --force com.apple.dock autohide-delay 0.0),
     (defaults write --verbose --force com.apple.dock autohide-time-modifier 1.0),
 ] |
-    reduce {|result, changed| $changed or $result } |
+    any { $in } |
     if $in {
         # Force the changes to take effect by restarting the Dock.
         ^killall Dock

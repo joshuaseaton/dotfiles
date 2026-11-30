@@ -9,8 +9,8 @@ cd $env.FILE_PWD
 # upon them.
 
 # OS-specific set-up.
-match $nu.os-info.name {
-    linux => { run ([ linux install.nu ] | path join) }
+if $nu.os-info.name == linux {
+    run ([ linux install.nu ] | path join)
 }
 
 
@@ -21,7 +21,7 @@ match $nu.os-info.name {
 if (which brew | is-not-empty) {
     let installed = brew installed | get name
     open ([$nu.os-info.name brew.json] | path join) |
-        where not ($it.name in $installed) |
+        where name not-in $installed |
         each {|pkg|
                 log info $"Installing Homebrew ($pkg.type): ($pkg.name)"
                 ^brew install $"--($pkg.type)" $pkg.name
@@ -31,7 +31,7 @@ if (which brew | is-not-empty) {
 # Cargo installations.
 let cargo_installed = cargo installed | get name
 open cargo.json |
-    where not ($it in $cargo_installed) |
+    where $it not-in $cargo_installed |
     each {|crate|
         log info $"Installing crate: ($crate)"
         ^cargo install --locked $crate
