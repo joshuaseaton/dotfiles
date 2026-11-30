@@ -184,6 +184,7 @@ let carapace_completer = {|place|
 
 $env.config.completions.algorithm = "fuzzy"  # fuzzy match instead of prefix-only
 $env.config.completions.external.completer = $carapace_completer
+$env.config.completions.persistent_menus = true  # keep the menu open while erasing
 
 def create-left-prompt []: nothing -> string {
     let dir = match (do --ignore-errors { $env.PWD | path relative-to $nu.home-dir }) {
