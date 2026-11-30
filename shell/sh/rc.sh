@@ -16,7 +16,7 @@ DOTFILES_RC_SOURCED=1
 nu="${HOME}/.cargo/bin/nu"
 if [ -x "${nu}" ]; then
     # Set the PATH as configured in Nushell.
-    PATH="$("${nu}" --login --commands "do \$env.ENV_CONVERSIONS.PATH.to_string \$env.PATH")"
+    PATH="$("${nu}" --login --commands "\$env.PATH | path expand --no-symlink | str join (char esep)")"
     export PATH
 
     # Hand an interactive SSH session over to Nushell, attached to the zellij

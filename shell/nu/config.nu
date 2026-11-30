@@ -83,7 +83,6 @@ $env.config.color_config = {
 $env.config.footer_mode = "always"
 $env.config.history.file_format = "sqlite"
 $env.config.history.isolation = true
-$env.config.history.sync_on_enter = true
 $env.config.ls.use_ls_colors = false
 $env.config.rm.always_trash = true  # `rm --permanent` to actually delete
 $env.config.show_banner = false
@@ -96,7 +95,7 @@ $env.config.table.missing_value_symbol = " ∅ "
 # ghostty) report disambiguated keys.
 $env.config.use_kitty_protocol = true
 
-$env.config.keybindings = ($env.config.keybindings | append [
+$env.config.keybindings ++= [
     {
         name: fzf_history
         modifier: control
@@ -140,7 +139,7 @@ $env.config.keybindings = ($env.config.keybindings | append [
         mode: [emacs, vi_normal, vi_insert]
         event: { edit: insertnewline }
     }
-])
+]
 
 let carapace_completer = {|place|
   load-env {
@@ -178,17 +177,8 @@ let carapace_completer = {|place|
   carapace $spans.0 nushell ...$spans | from json
 }
 
-$env.config.completions = ($env.config.completions | merge {
-    case_sensitive: false  # case-insensitive matching
-    algorithm: "fuzzy"  # fuzzy match instead of prefix-only
-    sort: "smart"
-    quick: true  # auto-accept sole matches
-    partial: true  # fill common prefix on tab
-    external: {
-        enable: true
-        completer: $carapace_completer
-    }
-})
+$env.config.completions.algorithm = "fuzzy"  # fuzzy match instead of prefix-only
+$env.config.completions.external.completer = $carapace_completer
 
 def create-left-prompt [] {
     let dir = match (do --ignore-errors { $env.PWD | path relative-to $nu.home-dir }) {
@@ -254,17 +244,6 @@ $env.PROMPT_INDICATOR = {|| $"(ansi white) ❯ " }
 
 let dotfiles = ([$nu.home-dir .dotfiles] | path join)
 
-# Specifies how environment variables are:
-# - converted from a string to a value on Nushell startup (from_string)
-# - converted from a value back to a string when running external commands (to_string)
-# Note: The conversions happen *after* config.nu is loaded
-$env.ENV_CONVERSIONS = {
-    "PATH": {
-        from_string: { |s| $s | split row (char esep) | path expand --no-symlink }
-        to_string: { |v| $v | path expand --no-symlink | str join (char esep) }
-    }
-}
-
 # Directories to search for scripts when calling `source` or `use`
 $env.NU_LIB_DIRS = [ ([$dotfiles shell nu lib] | path join) ]
 
@@ -286,7 +265,6 @@ $env.MICRO_CONFIG_HOME = ([$nu.home-dir .config micro] | path join)
 $env.GOBIN = ([$nu.home-dir go bin] | path join)
 
 $env.PATH = ($env.PATH |
-    split row (char esep) |
     append [ "/bin", "/sbin", "/usr/bin", "/usr/local/bin", "/usr/sbin" ] |
     prepend [
        ([$nu.home-dir .cargo bin] | path join),
