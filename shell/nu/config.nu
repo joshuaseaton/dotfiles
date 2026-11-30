@@ -270,9 +270,9 @@ $env.GOBIN = ([$nu.home-dir go bin] | path join)
 $env.PATH = ($env.PATH
     | append [ "/bin", "/sbin", "/usr/bin", "/usr/local/bin", "/usr/sbin" ]
     | prepend [
-       ([$nu.home-dir .cargo bin] | path join),
-       ([$nu.home-dir .local bin] | path join),   # pipx installation directory
-       $env.GOBIN,
+        ([$nu.home-dir .cargo bin] | path join),
+        ([$nu.home-dir .local bin] | path join),   # pipx installation directory
+        $env.GOBIN,
     ]
     | prepend (match $nu.os-info.name {
         linux => [ /home/linuxbrew/.linuxbrew/bin ]

@@ -67,8 +67,7 @@ def perms [raw: int]: nothing -> string {
         {mask: 0b100, perm: "r"},
         {mask: 0b010, perm: "w"},
         {mask: 0b001, perm: "x"},
-    ] | reduce --fold "" {
-        |it, acc|
-        if ($raw | bits and $it.mask) != 0 { $acc + $it.perm } else { $acc}
+    ] | reduce --fold "" {|it, acc|
+        if ($raw | bits and $it.mask) != 0 { $acc + $it.perm } else { $acc }
     }
 }
