@@ -1,7 +1,7 @@
 # A Nushell wrapper around the macOS `defaults` tool, used to manage user
 # settings. Groups of such settings are referred to as "domains".
 
-use log.nu
+use std/log
 
 # Lists all domains.
 export def domains []: nothing -> list<string> {

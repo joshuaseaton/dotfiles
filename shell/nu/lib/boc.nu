@@ -1,6 +1,6 @@
 # Utilities related to the Bank of Canada
 
-use log.nu
+use std/log
 
 const URL = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json"
 

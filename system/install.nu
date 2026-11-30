@@ -1,4 +1,4 @@
-use log.nu
+use std/log
 
 cd $env.FILE_PWD
 

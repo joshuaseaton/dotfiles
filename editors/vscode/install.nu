@@ -1,6 +1,6 @@
 # Applies and updates our VSCode configuration.
 
-use log.nu
+use std/log
 use vscode.nu
 
 cd $env.FILE_PWD

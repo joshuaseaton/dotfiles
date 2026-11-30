@@ -1,6 +1,6 @@
 cd $env.FILE_PWD
 
-use log.nu
+use std/log
 
 # This may not be set if in an SSH shell.
 if ($env.DESKTOP_SESSION? | is-empty) {

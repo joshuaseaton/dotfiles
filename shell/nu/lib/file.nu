@@ -1,4 +1,4 @@
-use log.nu
+use std/log
 
 # Symlinks $source to $target.
 @example "Link a file into place" "file symlink ~/.dotfiles/vcs/git/config ~/.config/git/config"

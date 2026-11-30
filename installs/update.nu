@@ -3,7 +3,7 @@
 use brew.nu
 use cargo.nu
 use go.nu
-use log.nu
+use std/log
 use pipx.nu
 
 cd $env.FILE_PWD

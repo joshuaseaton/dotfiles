@@ -1,6 +1,6 @@
 # Updates VSCode extensions.
 
-use log.nu
+use std/log
 use vscode.nu
 
 const BLACKLIST = [

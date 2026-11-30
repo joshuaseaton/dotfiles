@@ -1,4 +1,4 @@
-use log.nu
+use std/log
 
 # Outputs a table of the installed packages, and their current and available
 # versions, and descriptions.

@@ -1,4 +1,4 @@
-use log.nu
+use std/log
 
 # sh/rc.sh only takes effect in shells whose startup files source it. Check
 # each startup file that is present, whichever shell is in use today.
