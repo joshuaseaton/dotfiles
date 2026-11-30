@@ -1,6 +1,7 @@
-export def installed []: nothing -> table<name: string, version: string> {
-    ^pipx list --json
-    | from json
+# `pipx list` as a table of the installed packages when its output is used by
+# Nushell (e.g., piped into another command), and as-is otherwise.
+@structured [--json] {
+    from json
     | get venvs
     | items {|name, venv|
         {
@@ -9,3 +10,4 @@ export def installed []: nothing -> table<name: string, version: string> {
         }
     }
 }
+export extern list []

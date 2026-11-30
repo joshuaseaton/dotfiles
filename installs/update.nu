@@ -90,4 +90,4 @@ if $python_version_after != $python_version_before {
 }
 ^pipx upgrade-all
 
-pipx installed | to json | save --force pipx.json
+pipx list | to json | save --force pipx.json
