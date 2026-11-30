@@ -1,5 +1,7 @@
 # Utilities related to the Bank of Canada
 
+use log.nu
+
 const URL = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json"
 
 # Returns the USD/CAD exchange rate for a given date (in YYYY-MM-DD format). If
@@ -10,11 +12,14 @@ export def usd-cad [date?: string] {
     } else {
         $"?start_date=($date)&end_date=($date)"
     })
-    let rate = http get $url | get observations.FXUSDCAD.v.0
+    let rate = http get $url | get observations.FXUSDCAD.v.0?
     if $rate == null {
-        log error $"No USD/CAD exchange rate found for date: $date"
+        if $date == null {
+            log error "No recent USD/CAD exchange rate found"
+        } else {
+            log error $"No USD/CAD exchange rate found for date: ($date)"
+        }
         return null
     }
     $rate
-
 }
