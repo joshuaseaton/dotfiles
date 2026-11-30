@@ -1,6 +1,8 @@
 # Originally cribbed from https://github.com/nushell/nu_scripts/blob/main/sourced/cool-oneliners/dict.nu
 
 # Looks up the provided word or phrase in the dictionary.
+@example "Look up a phrase" "dict ice cream"
+@example "Get the phonetic spellings of a word" "dict --phonetics tomato"
 export def main [
     ...words: string,  # The word or phrase to look up
     --phonetics,  # If passed the phonetics will be returned instead of the definitions

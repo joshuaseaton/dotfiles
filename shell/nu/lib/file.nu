@@ -1,6 +1,7 @@
 use log.nu
 
 # Symlinks $source to $target.
+@example "Link a file into place" "file symlink ~/.dotfiles/vcs/git/config ~/.config/git/config"
 export def symlink [source: path, target: path]: nothing -> nothing {
     if not ($source | path exists) {
         log error $"Symlink source ($source) does not exist"
@@ -17,6 +18,7 @@ export def symlink [source: path, target: path]: nothing -> nothing {
 }
 
 # A nushell `stat` wrapper.
+@example "Show the metadata of the home directory" "file stat ~"
 export def stat [source: path]: nothing -> oneof<record, nothing> {
     if not ($source | path exists) {
         log error $"Source ($source) does not exist"

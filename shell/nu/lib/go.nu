@@ -1,4 +1,5 @@
 # Returns the build info of a given Go binary (à la runtime/debug.BuildInfo).
+@example "Show the module and build settings of a binary" "go build-info ~/go/bin/gopls"
 export def build-info [binary: path]: nothing -> record {
     let info = ^go version -m $binary
         | lines
@@ -49,6 +50,7 @@ export def installed []: nothing -> table {
 }
 
 # Returns the latest, known stable version of the module.
+@example "Get the latest stable gopls" "go latest-stable-version golang.org/x/tools/gopls"
 export def latest-stable-version [module: string]: nothing -> string {
     versions $module
     | each { into semver --loose }

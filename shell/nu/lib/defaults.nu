@@ -9,6 +9,8 @@ export def domains []: nothing -> list<string> {
 }
 
 # Reads the settings of a given domain.
+@example "Read every setting of the Dock" "defaults read com.apple.dock"
+@example "Read one setting" "defaults read com.apple.dock autohide"
 export def read [domain: string@domain-completions, key?: cell-path] {
     let xml = (^defaults export $domain - | lines | skip 2 | str join | from xml)
     if $key == null {
@@ -20,6 +22,7 @@ export def read [domain: string@domain-completions, key?: cell-path] {
 
 # Applies a setting within a given domain, and returns whether it was
 # overwritten.
+@example "Auto-hide the Dock, inserting the key if it is absent" "defaults write --force com.apple.dock autohide true"
 export def write [domain: string@domain-completions, key: cell-path, value: any, --force, --verbose]: nothing -> bool {
     if $value == null {
         error make --unspanned "Value cannot be null"

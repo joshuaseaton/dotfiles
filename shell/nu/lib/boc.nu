@@ -6,6 +6,8 @@ const URL = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json"
 
 # Returns the USD/CAD exchange rate for a given date (in YYYY-MM-DD format). If
 # no date is provided, the most recent exchange rate is returned.
+@example "Get the most recent rate" "boc usd-cad"
+@example "Get the rate on a given date" "boc usd-cad 2024-01-02" --result "1.3316"
 export def usd-cad [date?: string] {
     let url = $URL + (if $date == null {
         "?recent=1"
