@@ -22,7 +22,7 @@ export def read [domain: string@domain-completions, key?: cell-path] {
 # overwritten.
 export def write [domain: string@domain-completions, key: cell-path, value: any, --force, --verbose] {
     if $value == null {
-        return (error make --unspanned "Value cannot be null")
+        error make --unspanned "Value cannot be null"
     }
     let plist = read $domain
     let current = $plist | get --optional $key
@@ -32,14 +32,14 @@ export def write [domain: string@domain-completions, key: cell-path, value: any,
 
     let updated = if $current == null {  # Inserting
         if not $force {
-            return (error make --unspanned $"($domain): ($key) not present. Use --force to insert")
+            error make --unspanned $"($domain): ($key) not present. Use --force to insert"
         }
         {value: ($plist | insert $key $value), context: "inserted"}
     } else {  # Updating
         let expected_type = $current | describe
         let actual_type = $value | describe
         if not $force and $expected_type != $actual_type {
-            return (error make --unspanned $"($domain): `($value)` and current value `($current)` have differing types \(($actual_type) vs. ($expected_type)\); use --force to update")
+            error make --unspanned $"($domain): `($value)` and current value `($current)` have differing types \(($actual_type) vs. ($expected_type)\); use --force to update"
         }
         {value: ($plist | upsert $key $value), context: $"updated from `($current)`"}
     }

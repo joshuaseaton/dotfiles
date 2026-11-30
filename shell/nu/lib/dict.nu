@@ -9,8 +9,8 @@ export def main [
   let result = http get --full --allow-errors $url
   match $result.status {
     200 => {}
-    404 => (error make --unspanned $"Unknown entry: \"($words | str join ' ')\"")
-    $code => (error make --unspanned $"HTTP error: ($code)")
+    404 => { error make --unspanned $"Unknown entry: \"($words | str join ' ')\"" }
+    $code => { error make --unspanned $"HTTP error: ($code)" }
   }
   let body = $result.body
   if $phonetics {

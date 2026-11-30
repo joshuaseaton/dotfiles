@@ -2,7 +2,7 @@
 export def installed-extensions [] {
     let config_dir = match $nu.os-info.name {
         "macos" => ([$env.HOME Library "Application Support" Zed] | path join)
-        _ => { return (error make --unspanned $"Unsupported OS: ($nu.os-info.name)") }
+        _ => { error make --unspanned $"Unsupported OS: ($nu.os-info.name)" }
     }
     open ([$config_dir extensions index.json] | path join) |
         get extensions |
