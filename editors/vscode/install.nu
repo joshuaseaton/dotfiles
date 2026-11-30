@@ -9,11 +9,7 @@ cd $env.FILE_PWD
 # installed.
 
 let installed = vscode installed-extensions
-open extensions.json |
-    where $it not-in $installed |
-    each { |ext|
-        log info $"Installing VSCode extension: ($ext)"
-        ^code --install-extension $ext
-    }
-
-ignore
+for ext in (open extensions.json | where $it not-in $installed) {
+    log info $"Installing VSCode extension: ($ext)"
+    ^code --install-extension $ext
+}

@@ -67,19 +67,18 @@ cargo installed | get name | to json | save --force cargo.json
 # Update Go binaries after OS-specific updates, so that an updated version of Go
 # can result in installations being recompiled.
 let go_version_after = go version | get version
-go installed |
-    each { |bin|
-        let latest = go latest-stable-version $bin.module
-        let context = if $bin.version != $latest {
-            $"Updating ($bin.name) \(($bin.path)\): ($bin.version) -> ($latest)..."
-        } else if $go_version_after != $go_version_before {
-            $"Recompiling ($bin.name) \(($bin.path)@($latest)\) at new Go version ($go_version_after)..."
-        }
-        if $context != null {
-            log info $context
-            ^go install $"($bin.path)@($latest)"
-        }
+for bin in (go installed) {
+    let latest = go latest-stable-version $bin.module
+    let context = if $bin.version != $latest {
+        $"Updating ($bin.name) \(($bin.path)\): ($bin.version) -> ($latest)..."
+    } else if $go_version_after != $go_version_before {
+        $"Recompiling ($bin.name) \(($bin.path)@($latest)\) at new Go version ($go_version_after)..."
     }
+    if $context != null {
+        log info $context
+        ^go install $"($bin.path)@($latest)"
+    }
+}
 
 go installed | select name module path | to json | save --force go.json
 

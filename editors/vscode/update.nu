@@ -17,15 +17,9 @@ log info "Updating VSCode extensions..."
 # extensions.json.
 ^code --update-extensions
 
-vscode installed-extensions
-    | each {
-        |ext|
-        if $ext in $BLACKLIST {
-            log warning $"Bleh! VSCode extension ($ext) was auto-reinstalled; uninstalling..."
-            ^code --uninstall-extension $ext
-            null
-        } else {
-            $ext
-        }
-    }
-    | save --force extensions.json
+let installed = vscode installed-extensions
+for ext in ($installed | where $it in $BLACKLIST) {
+    log warning $"Bleh! VSCode extension ($ext) was auto-reinstalled; uninstalling..."
+    ^code --uninstall-extension $ext
+}
+$installed | where $it not-in $BLACKLIST | save --force extensions.json

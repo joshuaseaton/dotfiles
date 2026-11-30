@@ -20,42 +20,36 @@ if $nu.os-info.name == linux {
 
 if (which brew | is-not-empty) {
     let installed = brew installed | get name
-    open ([$nu.os-info.name brew.json] | path join) |
-        where name not-in $installed |
-        each {|pkg|
-                log info $"Installing Homebrew ($pkg.type): ($pkg.name)"
-                ^brew install $"--($pkg.type)" $pkg.name
-        }
+    let missing = open ([$nu.os-info.name brew.json] | path join) |
+        where name not-in $installed
+    for pkg in $missing {
+        log info $"Installing Homebrew ($pkg.type): ($pkg.name)"
+        ^brew install $"--($pkg.type)" $pkg.name
+    }
 }
 
 # Cargo installations.
 let cargo_installed = cargo installed | get name
-open cargo.json |
-    where $it not-in $cargo_installed |
-    each {|crate|
-        log info $"Installing crate: ($crate)"
-        ^cargo install --locked $crate
-    }
+for crate in (open cargo.json | where $it not-in $cargo_installed) {
+    log info $"Installing crate: ($crate)"
+    ^cargo install --locked $crate
+}
 
 # Go binaries.
-open go.json |
-    each { |bin|
-        let local = [$env.GOBIN $bin.name] | path join
-        if not ($local | path exists) {
-            let latest = go latest-stable-version $bin.module
-            log info $"Installing ($bin.name) \(($bin.path)@($latest)\)..."
-            ^go install $"($bin.path)@($latest)"
-        }
+for bin in (open go.json) {
+    let local = [$env.GOBIN $bin.name] | path join
+    if not ($local | path exists) {
+        let latest = go latest-stable-version $bin.module
+        log info $"Installing ($bin.name) \(($bin.path)@($latest)\)..."
+        ^go install $"($bin.path)@($latest)"
     }
+}
 
 # pipx installations.
-open pipx.json |
-    each { |pkg|
-        let local = ([$nu.home-dir .local bin $pkg.name] | path join)
-        if not ($local | path exists) {
-            log info $"pipx: Installing ($pkg.name) \(($pkg.name)@($pkg.version)\)..."
-            ^pipx install $"($pkg.name)==($pkg.version)" --index-url https://pypi.org/simple/
-        }
+for pkg in (open pipx.json) {
+    let local = ([$nu.home-dir .local bin $pkg.name] | path join)
+    if not ($local | path exists) {
+        log info $"pipx: Installing ($pkg.name) \(($pkg.name)@($pkg.version)\)..."
+        ^pipx install $"($pkg.name)==($pkg.version)" --index-url https://pypi.org/simple/
     }
-
-ignore
+}

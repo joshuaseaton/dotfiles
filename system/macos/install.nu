@@ -47,7 +47,7 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
 defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys."64".value.parameters [65535 65535 0]
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
-[
+let hotkeys = [
     # "Show apps" via Spotlight: disabled
     #
     # They killed Launchpad in Tahoe! So we rely on a third-party app for a
@@ -85,7 +85,8 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
             0x140000, # modifier: ctrl + cmd
         ],
     },
-] | each { |key|
+]
+for key in $hotkeys {
     (
         defaults write --verbose --force
             com.apple.symbolichotkeys
@@ -163,6 +164,4 @@ defaults write --verbose --force com.theron.UnnaturalScrollWheels ScrollLines 4
 # Hammerspoon
 #
 
-defaults write --verbose --force org.hammerspoon.Hammerspoon SUEnableAutomaticChecks true
-
-ignore
+defaults write --verbose --force org.hammerspoon.Hammerspoon SUEnableAutomaticChecks true | ignore
