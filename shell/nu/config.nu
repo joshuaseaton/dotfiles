@@ -248,6 +248,10 @@ $env.PROMPT_COMMAND = {|| create-left-prompt }
 $env.PROMPT_COMMAND_RIGHT = {|| create-right-prompt }
 $env.PROMPT_INDICATOR = {|| $"(ansi white) ❯ " }
 
+# Drop the right prompt from command lines once they have run, which keeps the
+# scrollback clean for copying.
+$env.TRANSIENT_PROMPT_COMMAND_RIGHT = ""
+
 const DOTFILES = ([$nu.home-dir .dotfiles] | path join)
 
 # Directories to search for scripts when calling `source` or `use`
