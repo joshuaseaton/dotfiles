@@ -22,9 +22,9 @@ match $nu.os-info.name {
 # Homebrew-installed packages
 #
 
-log info "Updating Homebrew casks and formulae..."
-
 if (which brew | is-not-empty) {
+    log info "Updating Homebrew casks and formulae..."
+
     ^brew update
 
     # Upgrade and tidy anything outdated.
@@ -70,7 +70,6 @@ let go_version_after = go version | get version
 go installed |
     each { |bin|
         let latest = go latest-stable-version $bin.module
-        let local = [$env.GOBIN $bin.name] | path join
         let context = if $bin.version != $latest {
             $"Updating ($bin.name) \(($bin.path)\): ($bin.version) -> ($latest)..."
         } else if $go_version_after != $go_version_before {
