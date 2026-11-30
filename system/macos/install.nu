@@ -17,7 +17,7 @@ defaults write --verbose --force NSGlobalDomain NSAutomaticSpellingCorrectionEna
 defaults write --verbose --force NSGlobalDomain NSAutomaticCapitalizationEnabled false
 
 # Disable auto-insertion of a period for double spaces.
- defaults write --verbose --force NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled false
+defaults write --verbose --force NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled false
 
 #
 # Touchpad
@@ -37,10 +37,10 @@ defaults write --verbose com.apple.AppleMultitouchTrackpad ForceSuppressed true
 
 # Committing these changes unfortunately involves calling the activateSettings
 # tool, which commits these values to the I/O Registry, which is the HID
-# driver's source of truth. This is all obsure magic.
+# driver's source of truth. This is all obscure magic.
 
 # We register space + cmd as a shortcut for Launchpad below, but by default this
-# the keybinding for Spotlight. Trial and error reveals that we first need to
+# is the keybinding for Spotlight. Trial and error reveals that we first need to
 # unregister the Spotlight keybinding and commit it before we can register the
 # Launchpad keybinding.
 defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys."64".enabled false
@@ -58,7 +58,7 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
         parameters: [
             0xffff, # ASCII output: none
             0xffff, # primary key: none
-            0x0, # modfier: none
+            0x0, # modifier: none
         ],
     },
     # Move left a desktop space: left + ctrl + cmd
@@ -70,7 +70,7 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
         parameters: [
             0xffff, # ASCII output: none
             0x7b, # primary key: left arrow
-            0x140000, # modfier: ctrl + cmd
+            0x140000, # modifier: ctrl + cmd
         ],
     },
     # Move right a desktop space: right + ctrl + cmd
@@ -82,7 +82,7 @@ defaults write --verbose --force com.apple.symbolichotkeys AppleSymbolicHotKeys.
         parameters: [
             0xffff, # ASCII output: none
             0x7c, # primary key: right arrow
-            0x140000, # modfier: ctrl + cmd
+            0x140000, # modifier: ctrl + cmd
         ],
     },
 ] | each { |key|

@@ -8,7 +8,7 @@ use pipx.nu
 
 cd $env.FILE_PWD
 
-# OS-specifc or Homebrew updates could affect these versions, so capture them
+# OS-specific or Homebrew updates could affect these versions, so capture them
 # now.
 let go_version_before = go version | get version
 let python_version_before = (^python3 --version)
@@ -35,7 +35,7 @@ if (which brew | is-not-empty) {
 
     # Dump back to brew.json: preserve already-tracked entries and add any new
     # leaves (top-level installs that nothing else depends on). This allows us
-    # track things that we explicitly want that are dependencies of other
+    # to track things that we explicitly want that are dependencies of other
     # tracked packages/formulae.
     let brew_json = ([$nu.os-info.name brew.json] | path join)
     let existing = open $brew_json | get name

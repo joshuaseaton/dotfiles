@@ -1,5 +1,5 @@
 const BLUE_PASTEL = "#b3d9ff"
-const CREAM = "#fff5e6" 
+const CREAM = "#fff5e6"
 const GREEN_PASTEL = "#b8e6b8"
 const PEACH_PASTEL = "#ffd1b3"
 const PINK_PASTEL = "#ffd1f0"
@@ -142,39 +142,39 @@ $env.config.keybindings ++= [
 ]
 
 let carapace_completer = {|place|
-  load-env {
-  	CARAPACE_SHELL_BUILTINS: (
-        help commands |
-        where category != "" |
-        get name |
-        each { split row " " | first } |
-        uniq |
-        str join (char newline)
-    )
-  	CARAPACE_SHELL_FUNCTIONS: (
-        help commands |
-        where category == "" |
-        get name |
-        each { split row " " | first } |
-        uniq |
-        str join (char newline)
-    )
-  }
+    load-env {
+        CARAPACE_SHELL_BUILTINS: (
+            help commands |
+            where category != "" |
+            get name |
+            each { split row " " | first } |
+            uniq |
+            str join (char newline)
+        )
+        CARAPACE_SHELL_FUNCTIONS: (
+            help commands |
+            where category == "" |
+            get name |
+            each { split row " " | first } |
+            uniq |
+            str join (char newline)
+        )
+    }
 
-  # Module subcommands arrive as a single span (e.g., "git log").
-  # Split them so carapace sees individual words.
-  let spans = $place.command | each { split row " " } | flatten
+    # Module subcommands arrive as a single span (e.g., "git log").
+    # Split them so carapace sees individual words.
+    let spans = $place.command | each { split row " " } | flatten
 
-  # If the current command is an alias, get its expansion.
-  let expanded_alias = (scope aliases | where name == $spans.0 | $in.0?.expansion?)
+    # If the current command is an alias, get its expansion.
+    let expanded_alias = (scope aliases | where name == $spans.0 | $in.0?.expansion?)
 
-  let spans = (if $expanded_alias != null  {
-    $spans | skip 1 | prepend ($expanded_alias | split row " " | take 1)
-  } else {
-    $spans
-  })
+    let spans = (if $expanded_alias != null {
+        $spans | skip 1 | prepend ($expanded_alias | split row " " | take 1)
+    } else {
+        $spans
+    })
 
-  carapace $spans.0 nushell ...$spans | from json
+    carapace $spans.0 nushell ...$spans | from json
 }
 
 $env.config.completions.algorithm = "fuzzy"  # fuzzy match instead of prefix-only
@@ -194,8 +194,9 @@ def create-left-prompt [] {
     $path_segment | str replace --all (char path_sep) $"($separator_color)(char path_sep)($path_color)"
 }
 
+# The exit code of the last command (if non-zero), the git branch or rebase
+# state, and the time.
 def create-right-prompt [] {
-    # create a right prompt in magenta with green separators and am/pm underlined
     let time_segment = ([
         (ansi reset)
         (ansi white)

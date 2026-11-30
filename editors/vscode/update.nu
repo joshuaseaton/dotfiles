@@ -1,4 +1,4 @@
-# Udates VSCode extensions.
+# Updates VSCode extensions.
 
 use log.nu
 use vscode.nu
@@ -13,7 +13,7 @@ cd $env.FILE_PWD
 
 log info "Updating VSCode extensions..."
 
-# Update all installed extensions and dump the now up-to-date last back out to
+# Update all installed extensions and dump the now up-to-date list back out to
 # extensions.json.
 ^code --update-extensions
 

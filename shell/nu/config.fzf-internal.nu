@@ -32,7 +32,7 @@ export def fzf-internal-start [] {
     ] | str join "+"
 }
 
-# Dispatch the enter action in the context of an transform, keying off the
+# Dispatch the enter action in the context of a transform, keying off the
 # prompt state to determine whether to open the file or copy its path.
 export def fzf-internal-dispatch-enter []: nothing -> string {
     let state = get-prompt-state

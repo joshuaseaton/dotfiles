@@ -52,7 +52,7 @@ export def stat [source: string] {
     } | from nuon
 
     {
-        size: ($info.size | into filesize), 
+        size: ($info.size | into filesize),
         user: $info.user,
         group: $info.group,
         mode: {
