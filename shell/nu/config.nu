@@ -242,13 +242,10 @@ $env.PROMPT_COMMAND = {|| create-left-prompt }
 $env.PROMPT_COMMAND_RIGHT = {|| create-right-prompt }
 $env.PROMPT_INDICATOR = {|| $"(ansi white) ❯ " }
 
-let dotfiles = ([$nu.home-dir .dotfiles] | path join)
+const DOTFILES = ([$nu.home-dir .dotfiles] | path join)
 
 # Directories to search for scripts when calling `source` or `use`
-$env.NU_LIB_DIRS = [ ([$dotfiles shell nu lib] | path join) ]
-
-# Directories to search for plugin binaries when calling register
-$env.NU_PLUGIN_DIRS = []
+const NU_LIB_DIRS = [ ([$DOTFILES shell nu lib] | path join) ]
 
 # But of course.
 $env.SHELL = $nu.current-exe
