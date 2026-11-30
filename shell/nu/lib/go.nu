@@ -37,7 +37,7 @@ export def installed []: nothing -> table {
     ls $env.GOBIN
     | get name
     | sort
-    | each { |bin|
+    | each {|bin|
         let info = build-info $bin
         {
             name: ($bin | path basename),
