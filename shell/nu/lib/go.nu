@@ -50,7 +50,11 @@ export def installed []: nothing -> table {
 
 # Returns the latest, known stable version of the module.
 export def latest-stable-version [module: string]: nothing -> string {
-    versions $module | where $it !~ '-' | first
+    versions $module
+    | each { into semver --loose }
+    | where {|v| ($v | into record).pre | is-empty }
+    | math max
+    | into string
 }
 
 # Outputs the installed go version as a table.
