@@ -16,13 +16,13 @@ export def main [
   if $phonetics {
     return ($body | get --optional phonetics.0.text | compact)
   }
-  $body |
-    get meanings
-    | flatten
-    | select partOfSpeech definitions
-    | flatten
-    | flatten
-    | reject synonyms antonyms
-    | default null example
-    | rename "part of speech"
+  $body
+  | get meanings
+  | flatten
+  | select partOfSpeech definitions
+  | flatten
+  | flatten
+  | reject synonyms antonyms
+  | default null example
+  | rename "part of speech"
 }

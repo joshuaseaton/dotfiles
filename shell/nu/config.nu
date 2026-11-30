@@ -105,8 +105,13 @@ $env.config.keybindings ++= [
             send: executehostcommand
             cmd: "
                 let result = (
-                    history | get command | reverse | uniq | str join (char newline) |
-                    ^fzf ...$env.FZF_CTRL_R_OPTS | str trim
+                    history
+                    | get command
+                    | reverse
+                    | uniq
+                    | str join (char newline)
+                    | ^fzf ...$env.FZF_CTRL_R_OPTS
+                    | str trim
                 );
                 if ($result | is-not-empty) { commandline edit --replace $result }
             "
@@ -121,8 +126,8 @@ $env.config.keybindings ++= [
             send: executehostcommand
             cmd: "
                 let result = (
-                    fd --type d --follow --exclude .git --exclude .jj |
-                    ^fzf ...$env.FZF_ALT_C_OPTS | str trim
+                    fd --type d --follow --exclude .git --exclude .jj
+                    | ^fzf ...$env.FZF_ALT_C_OPTS | str trim
                 );
                 if ($result | is-not-empty) { cd $result }
             "
@@ -144,20 +149,20 @@ $env.config.keybindings ++= [
 let carapace_completer = {|place|
     load-env {
         CARAPACE_SHELL_BUILTINS: (
-            help commands |
-            where category != "" |
-            get name |
-            each { split row " " | first } |
-            uniq |
-            str join (char newline)
+            help commands
+            | where category != ""
+            | get name
+            | each { split row " " | first }
+            | uniq
+            | str join (char newline)
         )
         CARAPACE_SHELL_FUNCTIONS: (
-            help commands |
-            where category == "" |
-            get name |
-            each { split row " " | first } |
-            uniq |
-            str join (char newline)
+            help commands
+            | where category == ""
+            | get name
+            | each { split row " " | first }
+            | uniq
+            | str join (char newline)
         )
     }
 
@@ -210,10 +215,10 @@ def create-right-prompt []: nothing -> string {
     ] | str join)
     }
 
-    let in_git_repo = ^git rev-parse --is-inside-work-tree |
-        complete |
-        get stderr |
-        is-empty
+    let in_git_repo = ^git rev-parse --is-inside-work-tree
+        | complete
+        | get stderr
+        | is-empty
 
     let git_context = if $in_git_repo {
         let branch = ^git branch --show-current
@@ -223,9 +228,9 @@ def create-right-prompt []: nothing -> string {
             if ($detached | is-not-empty) {
                 $detached.name.0
             } else {
-                let rebasing = $first |
-                    parse "* (no branch, rebasing {branch})" |
-                    get branch.0
+                let rebasing = $first
+                    | parse "* (no branch, rebasing {branch})"
+                    | get branch.0
                 $rebasing + " (rebasing)"
             }
         } else {
@@ -234,9 +239,9 @@ def create-right-prompt []: nothing -> string {
         [(ansi reset) (ansi $PURPLE_PASTEL) $context] | str join
     }
 
-    [$last_exit_code $git_context $time_segment] |
-        compact |
-        str join (char space)
+    [$last_exit_code $git_context $time_segment]
+    | compact
+    | str join (char space)
 }
 
 $env.PROMPT_COMMAND = {|| create-left-prompt }
@@ -262,14 +267,14 @@ $env.MICRO_CONFIG_HOME = ([$nu.home-dir .config micro] | path join)
 # taking the location as a hard-coded dependency.
 $env.GOBIN = ([$nu.home-dir go bin] | path join)
 
-$env.PATH = ($env.PATH |
-    append [ "/bin", "/sbin", "/usr/bin", "/usr/local/bin", "/usr/sbin" ] |
-    prepend [
+$env.PATH = ($env.PATH
+    | append [ "/bin", "/sbin", "/usr/bin", "/usr/local/bin", "/usr/sbin" ]
+    | prepend [
        ([$nu.home-dir .cargo bin] | path join),
        ([$nu.home-dir .local bin] | path join),   # pipx installation directory
        $env.GOBIN,
-    ] |
-    prepend (match $nu.os-info.name {
+    ]
+    | prepend (match $nu.os-info.name {
         linux => [ /home/linuxbrew/.linuxbrew/bin ]
         macos => [
             /opt/homebrew/bin,
@@ -284,8 +289,8 @@ $env.PATH = ($env.PATH |
             # "make".
             /opt/homebrew/opt/make/libexec/gnubin,
         ]
-    }) |
-    uniq)
+    })
+    | uniq)
 
 $env.CCACHE = "ccache"
 

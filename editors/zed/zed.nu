@@ -4,9 +4,9 @@ export def installed-extensions []: nothing -> table {
         "macos" => ([$env.HOME Library "Application Support" Zed] | path join)
         _ => { error make --unspanned $"Unsupported OS: ($nu.os-info.name)" }
     }
-    open ([$config_dir extensions index.json] | path join) |
-        get extensions |
-        values |
-        flatten manifest |
-        select id name version description repository
+    open ([$config_dir extensions index.json] | path join)
+    | get extensions
+    | values
+    | flatten manifest
+    | select id name version description repository
 }

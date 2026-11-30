@@ -16,14 +16,14 @@ export def --wrapped "log" [...args] {
         return
     }
 
-    let line = ^git log --pretty=format:"%h %an %s" --no-merges -100 |
-        (
+    let line = ^git log --pretty=format:"%h %an %s" --no-merges -100
+        | (
             ^fzf ...$GIT_FZF_OPTS
             --no-sort
             --bind "start:change-prompt(log ❯ )"
             --preview "git show --stat --patch --color=always {1}"
-        ) |
-        str trim
+        )
+        | str trim
     if ($line | is-not-empty) {
         let short = $line | split row " " | first
         let hash = ^git rev-parse $short
@@ -38,13 +38,13 @@ export def --wrapped "stash" [...args] {
         ^git stash ...$args
         return
     }
-    let line = ^git stash list --format="%gd %s" |
-        (
+    let line = ^git stash list --format="%gd %s"
+        | (
             ^fzf ...$GIT_FZF_OPTS
             --bind "start:change-prompt(stash ❯ )"
             --preview "git stash show --patch --color=always {1}"
-        ) |
-        str trim
+        )
+        | str trim
     if ($line | is-not-empty) {
         let stash = $line | split row " " | first
         commandline edit --append $stash
@@ -77,14 +77,15 @@ export def --wrapped "status" [...args] {
         []
     }
 
-    ^git status --short -uall |
-        (
-            ^fzf ...$GIT_FZF_OPTS ...$header_args
-            --ansi
-            --bind "start:change-prompt(status ❯ )+reload(fzf-internal-git-status-list)"
-            --bind "tab:transform(fzf-internal-git-status-toggle-stage {})"
-            --preview "fzf-internal-git-status-preview {}"
-        ) | ignore
+    ^git status --short -uall
+    | (
+        ^fzf ...$GIT_FZF_OPTS ...$header_args
+        --ansi
+        --bind "start:change-prompt(status ❯ )+reload(fzf-internal-git-status-list)"
+        --bind "tab:transform(fzf-internal-git-status-toggle-stage {})"
+        --preview "fzf-internal-git-status-preview {}"
+    )
+    | ignore
 }
 
 # `git diff` with a nice fzf view of changed files when executed without args.
@@ -94,13 +95,13 @@ export def --wrapped "diff" [...args] {
         ^git diff ...$args
         return
     }
-    let result = ^git diff --name-only |
-        (
+    let result = ^git diff --name-only
+        | (
             ^fzf ...$GIT_FZF_OPTS
             --bind "start:change-prompt(diff ❯ )"
             --preview "git diff --color=always -- {}"
-        ) |
-        str trim
+        )
+        | str trim
     if ($result | is-not-empty) {
         commandline edit --append $result
     }
@@ -115,13 +116,13 @@ export def --wrapped "branch" [...args] {
         ^git branch ...$args
         return
     }
-    let result = ^git branch --format '%(refname:short)' |
-        (
+    let result = ^git branch --format '%(refname:short)'
+        | (
             ^fzf ...$GIT_FZF_OPTS
             --bind "start:change-prompt(branch ❯ )"
             --preview "git log --oneline --color=always -20 {}"
-        ) |
-        str trim
+        )
+        | str trim
     if ($result | is-not-empty) {
         commandline edit --append $result
     }

@@ -109,9 +109,9 @@ export def fzf-internal-git-status-toggle-stage [line: string]: nothing -> strin
 
 # List `git status --short -uall` with staged files italicized.
 export def fzf-internal-git-status-list []: nothing -> string {
-    ^git status --short -uall | lines |
-    sort-by { str substring 3.. } |
-    each {|line|
+    ^git status --short -uall | lines
+    | sort-by { str substring 3.. }
+    | each {|line|
         let index = $line | str substring 0..0
         if $index != " " and $index != "?" and $index != "U" {  # staged
             $"(ansi -e '3m')($line)(ansi reset)"

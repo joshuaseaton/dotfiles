@@ -3,22 +3,22 @@ use log.nu
 # Outputs a table of the installed packages, and their current and available
 # versions, and descriptions.
 export def installed []: nothing -> table {
-    ^aptitude search --display-format="%p %v %V %d" "?installed" |
-        lines |
-        parse "{name} {installed} {available} {description}"
+    ^aptitude search --display-format="%p %v %V %d" "?installed"
+    | lines
+    | parse "{name} {installed} {available} {description}"
 }
 
 # Installs the provided apt packages, if not already installed.
 export def install [...pkgs: string] {
     let one_of = $pkgs | each { $"?name\(($in)\)" } | str join ", "
-    let already_installed = ^aptitude search --display-format="%p" $"?installed ?or\(($one_of)\)" |
-        lines
-    $pkgs |
-        where $it not-in $already_installed |
-        if ($in | is-not-empty) {
-            log info $'Installing apt packages: ($in | str join ", ")...'
-            ^sudo apt-get install --yes ...$in
-        }
+    let already_installed = ^aptitude search --display-format="%p" $"?installed ?or\(($one_of)\)"
+        | lines
+    $pkgs
+    | where $it not-in $already_installed
+    | if ($in | is-not-empty) {
+        log info $'Installing apt packages: ($in | str join ", ")...'
+        ^sudo apt-get install --yes ...$in
+    }
 }
 
 # Uninstalls the provided apt packages.
@@ -36,21 +36,21 @@ export def update [] {
 # available versions.
 export def upgrade [...pkgs: string@"nu-complete apt installed"] {
     let one_of = $pkgs | each { $"?name\(($in)\)" } | str join ", "
-    ^aptitude search --display-format="%p %v %V" $"?installed ?or\(($one_of)\)" |
-        lines |
-        parse "{name} {installed} {available}" |
-        where $it.available != "<none>" and $it.installed != $it.available |
-        if ($in | is-not-empty) {
-            print $in
-            log info $'Upgrading apt packages: ($in.name | str join ", ")...'
-            ^sudo apt-get upgrade --yes ...($in.name)
-        }
+    ^aptitude search --display-format="%p %v %V" $"?installed ?or\(($one_of)\)"
+    | lines
+    | parse "{name} {installed} {available}"
+    | where $it.available != "<none>" and $it.installed != $it.available
+    | if ($in | is-not-empty) {
+        print $in
+        log info $'Upgrading apt packages: ($in.name | str join ", ")...'
+        ^sudo apt-get upgrade --yes ...($in.name)
+    }
 }
 
 # An order of magnitude faster than `apt installed | get name`.
 def "nu-complete apt installed" []: nothing -> list<string> {
-    ^dpkg --get-selections |
-        lines |
-        parse --regex '^(?<name>(\w|\+|-|_|\.)+)'
-        | get name
+    ^dpkg --get-selections
+    | lines
+    | parse --regex '^(?<name>(\w|\+|-|_|\.)+)'
+    | get name
 }

@@ -134,12 +134,12 @@ for key in $hotkeys {
     (defaults write --verbose --force com.apple.dock autohide true),
     (defaults write --verbose --force com.apple.dock autohide-delay 0.0),
     (defaults write --verbose --force com.apple.dock autohide-time-modifier 1.0),
-] |
-    any { $in } |
-    if $in {
-        # Force the changes to take effect by restarting the Dock.
-        ^killall Dock
-    }
+]
+| any { $in }
+| if $in {
+    # Force the changes to take effect by restarting the Dock.
+    ^killall Dock
+}
 
 #
 # Messages

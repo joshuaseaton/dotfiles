@@ -55,10 +55,10 @@ export def write [domain: string@domain-completions, key: cell-path, value: any,
 # useful for completions. This is a quick and dirty alternative that gets most
 # of them.
 def domain-completions []: nothing -> list<string> {
-    ls $"($env.HOME)/Library/Preferences" |
-        get name |
-        each {|el| $el | path parse | get stem } |
-        append [ NSGlobalDomain ]
+    ls $"($env.HOME)/Library/Preferences"
+    | get name
+    | each {|el| $el | path parse | get stem }
+    | append [ NSGlobalDomain ]
 }
 
 # Translates a nu-representation of a plist XML value to a native equivalent.

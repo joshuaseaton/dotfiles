@@ -6,9 +6,9 @@ cd $env.FILE_PWD
 # it.
 let ssh_config = [$env.HOME .ssh config] | path join
 let ssh_defaults_included = ($ssh_config | path exists) and (
-    open --raw $ssh_config |
-        lines |
-        any { |line| $line =~ '(?i)^\s*include\s.*config\.d/' }
+    open --raw $ssh_config
+    | lines
+    | any { |line| $line =~ '(?i)^\s*include\s.*config\.d/' }
 )
 if not $ssh_defaults_included {
     log warning $"SSH defaults not in effect: add `Include config.d/*.conf` as the last line of ($ssh_config)"

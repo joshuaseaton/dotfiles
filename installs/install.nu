@@ -20,8 +20,8 @@ if $nu.os-info.name == linux {
 
 if (which brew | is-not-empty) {
     let installed = brew installed | get name
-    let missing = open ([$nu.os-info.name brew.json] | path join) |
-        where name not-in $installed
+    let missing = open ([$nu.os-info.name brew.json] | path join)
+        | where name not-in $installed
     for pkg in $missing {
         log info $"Installing Homebrew ($pkg.type): ($pkg.name)"
         ^brew install $"--($pkg.type)" $pkg.name

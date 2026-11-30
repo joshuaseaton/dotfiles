@@ -6,9 +6,9 @@ cd $env.FILE_PWD
 
 # Linked configuration files.
 for dir in [ "editors" "shell" "system" "terminal" "third_party" "toolchain" "vcs" ] {
-    let links = open ($dir | path join links.json) |
-        default $nu.os-info.name os |
-        where os == $nu.os-info.name
+    let links = open ($dir | path join links.json)
+        | default $nu.os-info.name os
+        | where os == $nu.os-info.name
     for link in $links {
         let source = [$env.HOME .dotfiles $dir $link.source] | path join | path expand
         let target = [$env.HOME $link.target] | path join
