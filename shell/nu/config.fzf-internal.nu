@@ -24,7 +24,7 @@ def prompt-state-to-string [state: record]: nothing -> string {
 }
 
 # Set the default prompt and find command.
-export def fzf-internal-start [] {
+export def fzf-internal-start []: nothing -> string {
     let prompt = prompt-state-to-string $DEFAULT_STATE
     [
         $"change-prompt<($prompt)>"
@@ -108,7 +108,7 @@ export def fzf-internal-git-status-toggle-stage [line: string]: nothing -> strin
 }
 
 # List `git status --short -uall` with staged files italicized.
-export def fzf-internal-git-status-list [] {
+export def fzf-internal-git-status-list []: nothing -> string {
     ^git status --short -uall | lines |
     sort-by { str substring 3.. } |
     each {|line|

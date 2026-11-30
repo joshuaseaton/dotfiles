@@ -2,7 +2,7 @@
 
 # Generates a table of the explicitly installed casks and formulae (not
 # dependencies).
-export def installed [] {
+export def installed []: nothing -> table<name: string, type: string> {
     let info = ^brew info --installed --json=v2 | from json
     let casks = $info.casks |
         each {|cask|

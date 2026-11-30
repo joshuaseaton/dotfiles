@@ -180,7 +180,7 @@ let carapace_completer = {|place|
 $env.config.completions.algorithm = "fuzzy"  # fuzzy match instead of prefix-only
 $env.config.completions.external.completer = $carapace_completer
 
-def create-left-prompt [] {
+def create-left-prompt []: nothing -> string {
     let dir = match (do --ignore-errors { $env.PWD | path relative-to $nu.home-dir }) {
         null => $env.PWD
         '' => '~'
@@ -196,7 +196,7 @@ def create-left-prompt [] {
 
 # The exit code of the last command (if non-zero), the git branch or rebase
 # state, and the time.
-def create-right-prompt [] {
+def create-right-prompt []: nothing -> string {
     let time_segment = ([
         (ansi reset)
         (ansi white)

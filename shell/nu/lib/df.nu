@@ -1,4 +1,4 @@
 # Table-ified `df`.
-export def main [] {
+export def main []: nothing -> table {
     ^duf --json | from json
 }

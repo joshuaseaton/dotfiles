@@ -1,5 +1,5 @@
 # Lists the installed cargo crates and their binaries.
-export def installed [] {
+export def installed []: nothing -> table {
     ^cargo install --list |
         lines |
         reduce --fold [] {|line, table|

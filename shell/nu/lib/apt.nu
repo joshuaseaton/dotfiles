@@ -2,7 +2,7 @@ use log.nu
 
 # Outputs a table of the installed packages, and their current and available
 # versions, and descriptions.
-export def installed [] {
+export def installed []: nothing -> table {
     ^aptitude search --display-format="%p %v %V %d" "?installed" |
         lines |
         parse "{name} {installed} {available} {description}"
@@ -48,7 +48,7 @@ export def upgrade [...pkgs: string@"nu-complete apt installed"] {
 }
 
 # An order of magnitude faster than `apt installed | get name`.
-def "nu-complete apt installed" [] {
+def "nu-complete apt installed" []: nothing -> list<string> {
     ^dpkg --get-selections |
         lines |
         parse --regex '^(?<name>(\w|\+|-|_|\.)+)'

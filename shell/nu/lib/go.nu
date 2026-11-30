@@ -1,5 +1,5 @@
 # Returns the build info of a given Go binary (à la runtime/debug.BuildInfo).
-export def build-info [binary: string] {
+export def build-info [binary: path]: nothing -> record {
     let info = ^go version -m $binary |
         lines |
         each { str trim --left }
@@ -33,7 +33,7 @@ export def build-info [binary: string] {
 }
 
 # Outputs a table of the installed Go binaries in $env.GOBIN.
-export def installed [] {
+export def installed []: nothing -> table {
     ls $env.GOBIN |
         get name |
         sort |
@@ -49,19 +49,19 @@ export def installed [] {
 }
 
 # Returns the latest, known stable version of the module.
-export def latest-stable-version [module: string] {
+export def latest-stable-version [module: string]: nothing -> string {
    versions $module | where $it !~ '-' | first
 }
 
 # Outputs the installed go version as a table.
-export def version [] {
+export def version []: nothing -> record {
     ^go version |
         parse --regex 'go version go(?<version>.*)\s(?<os>\w+)/(?<arch>\w+)' |
         into record
 }
 
 # Returns the list of available versions in reverse order.
-export def versions [module: string] {
+export def versions [module: string]: nothing -> list<string> {
     ^go list -versions -m $module |
         split row ' ' |
         skip 1 |

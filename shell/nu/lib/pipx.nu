@@ -1,4 +1,4 @@
-export def installed [] {
+export def installed []: nothing -> table<name: string, version: string> {
     ^pipx list --json |
         from json |
         get venvs |

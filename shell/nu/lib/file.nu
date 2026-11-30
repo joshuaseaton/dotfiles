@@ -1,7 +1,7 @@
 use log.nu
 
 # Symlinks $source to $target.
-export def symlink [source: string, target: string] {
+export def symlink [source: path, target: path]: nothing -> nothing {
     if not ($source | path exists) {
         log error $"Symlink source ($source) does not exist"
         return
@@ -17,7 +17,7 @@ export def symlink [source: string, target: string] {
 }
 
 # A nushell `stat` wrapper.
-export def stat [source: string] {
+export def stat [source: path]: nothing -> oneof<record, nothing> {
     if not ($source | path exists) {
         log error $"Source ($source) does not exist"
         return
@@ -62,7 +62,7 @@ export def stat [source: string] {
     }
 }
 
-def perms [raw: int] : nothing -> string {
+def perms [raw: int]: nothing -> string {
     [
         {mask: 0b100, perm: "r"},
         {mask: 0b010, perm: "w"},

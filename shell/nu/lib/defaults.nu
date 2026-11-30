@@ -4,7 +4,7 @@
 use log.nu
 
 # Lists all domains.
-export def domains [] {
+export def domains []: nothing -> list<string> {
     ^defaults domains | split row "," | each { str trim }
 }
 
@@ -20,7 +20,7 @@ export def read [domain: string@domain-completions, key?: cell-path] {
 
 # Applies a setting within a given domain, and returns whether it was
 # overwritten.
-export def write [domain: string@domain-completions, key: cell-path, value: any, --force, --verbose] {
+export def write [domain: string@domain-completions, key: cell-path, value: any, --force, --verbose]: nothing -> bool {
     if $value == null {
         error make --unspanned "Value cannot be null"
     }
@@ -54,7 +54,7 @@ export def write [domain: string@domain-completions, key: cell-path, value: any,
 # Getting the full list of domains via `defaults domains` takes too long to be
 # useful for completions. This is a quick and dirty alternative that gets most
 # of them.
-def domain-completions [] {
+def domain-completions []: nothing -> list<string> {
     ls $"($env.HOME)/Library/Preferences" |
         get name |
         each {|el| $el | path parse | get stem } |
@@ -93,7 +93,7 @@ def xml-to-native [xml: record<tag:string, content:any>] {
 
 # Translates a native representation of a plist value back into the XML-friendly
 # form.
-def native-to-xml [value: any, tag?: string] {
+def native-to-xml [value: any, tag?: string]: nothing -> record {
     let tag = if $tag == null { xml-tag $value } else { $tag }
     let content = match $tag {
         "true" | "false" => null
@@ -110,7 +110,7 @@ def native-to-xml [value: any, tag?: string] {
 
 # Gives the plist 'type' or XML tag associated with a native Nushell
 # representation.
-def xml-tag [value: any] {
+def xml-tag [value: any]: nothing -> string {
     let type = ($value | describe --detailed | get type)
     match $type {
         "bool" => ($value | into string)

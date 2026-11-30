@@ -2,7 +2,7 @@
 const hex_digits = [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f" ]
 
 # Print the given number as hex.
-export def hex [] {
+export def hex []: [int -> string, float -> string] {
     # math floor will round to int, but this seems to detect fractional part
     # (though it doesn't fully preserve it.)
     if ($in mod 1) != 0 {

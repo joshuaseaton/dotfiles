@@ -49,7 +49,7 @@ if (which brew | is-not-empty) {
 # Rust
 log info "Updating Rust installations..."
 
-def rustc-version [] { rustc --version | parse "rustc {version} {metadata}" | get 0.version }
+def rustc-version []: nothing -> string { rustc --version | parse "rustc {version} {metadata}" | get 0.version }
 
 let rustc_version_before = rustc-version
 ^rustup update
