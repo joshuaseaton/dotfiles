@@ -4,7 +4,7 @@ cd $env.FILE_PWD
 
 # ssh/defaults.conf only takes effect if the machine-local SSH config includes
 # it.
-let ssh_config = [$env.HOME .ssh config] | path join
+let ssh_config = [$nu.home-dir .ssh config] | path join
 let ssh_defaults_included = ($ssh_config | path exists) and (
     open --raw $ssh_config
     | lines

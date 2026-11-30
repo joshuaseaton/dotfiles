@@ -325,7 +325,7 @@ let fzf_colors = ({
 # namespace with these internals.
 let fzf_shell_command = ([
     nu
-    --config ([$env.HOME .dotfiles shell nu config.fzf-internal.nu] | path join)
+    --config ([$DOTFILES shell nu config.fzf-internal.nu] | path join)
     --commands
 ] | str join " ")
 $env.FZF_DEFAULT_OPTS = ([

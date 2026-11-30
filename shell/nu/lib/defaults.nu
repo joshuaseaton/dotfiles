@@ -55,7 +55,7 @@ export def write [domain: string@domain-completions, key: cell-path, value: any,
 # useful for completions. This is a quick and dirty alternative that gets most
 # of them.
 def domain-completions []: nothing -> list<string> {
-    ls $"($env.HOME)/Library/Preferences"
+    ls ([$nu.home-dir Library Preferences] | path join)
     | get name
     | each {|el| $el | path parse | get stem }
     | append [ NSGlobalDomain ]

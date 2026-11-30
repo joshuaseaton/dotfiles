@@ -10,8 +10,8 @@ for dir in [ "editors" "shell" "system" "terminal" "third_party" "toolchain" "vc
         | default $nu.os-info.name os
         | where os == $nu.os-info.name
     for link in $links {
-        let source = [$env.HOME .dotfiles $dir $link.source] | path join | path expand
-        let target = [$env.HOME $link.target] | path join
+        let source = [$nu.home-dir .dotfiles $dir $link.source] | path join | path expand
+        let target = [$nu.home-dir $link.target] | path join
         mkdir ($target | path dirname)
         file symlink $source $target
     }

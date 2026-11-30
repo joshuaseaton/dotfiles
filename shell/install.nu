@@ -5,7 +5,7 @@ use log.nu
 const hook = '. "${HOME}/.dotfiles/shell/sh/rc.sh"'
 
 [.bashrc .bash_profile .profile .zshrc]
-| each { |name| [$env.HOME $name] | path join }
+| each { |name| [$nu.home-dir $name] | path join }
 | where { |rc| $rc | path exists }
 | where { |rc|
     open --raw $rc
