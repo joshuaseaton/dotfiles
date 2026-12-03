@@ -226,6 +226,33 @@ export def --wrapped "status" [...args] {
     [(status-summary $status) ...$sections] | str join $"(char newline)(char newline)"
 }
 
+# `git add` with a nice fzf view for staging and unstaging changed files when
+# executed without args.
+@complete external
+export def --wrapped "add" [...args] {
+    if ($args | is-not-empty) {
+        ^git add ...$args
+        return
+    }
+
+    let operation = operation-in-progress
+    let header_args = if ($operation | is-empty) { [] } else { [--header $operation] }
+
+    # The lines are of the form `<XY> <path> <original path> <display>`; see
+    # `fzf-internal-git-add-list`.
+    ""
+    | (
+        ^fzf ...$GIT_FZF_OPTS ...$header_args
+        --ansi
+        --delimiter (char tab)
+        --with-nth 4
+        --bind "start:change-prompt(add ❯ )+reload(fzf-internal-git-add-list)"
+        --bind "tab:transform(fzf-internal-git-add-toggle-stage {1} {2} {3})"
+        --preview "fzf-internal-git-add-preview {1} {2} {3}"
+    )
+    | ignore
+}
+
 # `git diff` with a nice fzf view of changed files when executed without args.
 @complete external
 export def --wrapped "diff" [...args] {
