@@ -51,7 +51,135 @@ export def --wrapped "stash" [...args] {
     }
 }
 
-# `git status` with a nice fzf view of changed files when executed without args.
+# The working tree status, parsed from `git status --porcelain=v2`.
+#
+# Each entry has
+# - kind: one of "changed", "unmerged", or "untracked";
+# - xy: the two-character status, X for the index and Y for the working tree,
+#   with "." for unmodified and "??" for untracked;
+# - path: the path relative to the repository root;
+# - orig: the original path of a rename or copy, and empty otherwise.
+def parse-status []: nothing -> record {
+    let result = ^git status --porcelain=v2 --branch --show-stash -z | complete
+    if $result.exit_code != 0 {
+        error make --unspanned {msg: ($result.stderr | str trim)}
+    }
+
+    # Every record is NUL-terminated, and that of a rename or copy is followed
+    # by a second one giving the original path.
+    let fields = $result.stdout | split row (char nul) | where { is-not-empty }
+    mut headers = {}
+    mut entries = []
+    mut i = 0
+    while $i < ($fields | length) {
+        let field = $fields | get $i
+        $i += 1
+        match ($field | str substring 0..0) {
+            "#" => {
+                let parts = $field | split row " " --number 3
+                $headers = $headers | insert $parts.1 $parts.2
+            }
+            "1" => {
+                let parts = $field | split row " " --number 9
+                $entries ++= [{kind: changed, xy: $parts.1, path: $parts.8, orig: ""}]
+            }
+            "2" => {
+                let parts = $field | split row " " --number 10
+                $entries ++= [{kind: changed, xy: $parts.1, path: $parts.9, orig: ($fields | get $i)}]
+                $i += 1
+            }
+            "u" => {
+                let parts = $field | split row " " --number 11
+                $entries ++= [{kind: unmerged, xy: $parts.1, path: $parts.10, orig: ""}]
+            }
+            "?" => {
+                $entries ++= [{kind: untracked, xy: "??", path: ($field | str substring 2..), orig: ""}]
+            }
+            _ => {}
+        }
+    }
+
+    # `branch.ab` is absent when there is no upstream or it is gone.
+    let ab = $headers | get --optional "branch.ab" | default "+0 -0" | split row " "
+    {
+        head: ($headers | get "branch.head")
+        oid: ($headers | get "branch.oid")
+        upstream: ($headers | get --optional "branch.upstream" | default "")
+        ahead: ($ab.0 | str substring 1.. | into int)
+        behind: ($ab.1 | str substring 1.. | into int)
+        stash: ($headers | get --optional "stash" | default "0" | into int)
+        entries: $entries
+    }
+}
+
+# A description of the operation in progress (e.g., a rebase or a merge), and
+# empty if there is none.
+def operation-in-progress []: nothing -> string {
+    let names = [rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD BISECT_LOG]
+    let paths = ^git rev-parse ...($names | each { [--git-path $in] } | flatten) | lines
+    let state = $names | zip $paths | into record
+
+    if ($state.rebase-merge | path exists) {
+        let dir = $state.rebase-merge
+        let head_name = open ([$dir head-name] | path join) | str trim | str replace "refs/heads/" ""
+        let onto = open ([$dir onto] | path join) | str trim | ^git log -1 --format="%h \"%s\"" $in | str trim
+        let done = open ([$dir done] | path join) | lines | compact --empty | length
+        let todo = open ([$dir git-rebase-todo] | path join) | lines | where { not ($in | str starts-with "#") and ($in | is-not-empty) } | length
+        $"rebasing ($head_name) onto ($onto) \(($done)/($done + $todo)\)"
+    } else if ($state.rebase-apply | path exists) {
+        let dir = $state.rebase-apply
+        let next = open ([$dir next] | path join) | str trim
+        let last = open ([$dir last] | path join) | str trim
+        let verb = if ([$dir applying] | path join | path exists) { "applying patches" } else { "rebasing" }
+        $"($verb) \(($next)/($last)\)"
+    } else if ($state.MERGE_HEAD | path exists) {
+        "merging"
+    } else if ($state.CHERRY_PICK_HEAD | path exists) {
+        "cherry-picking"
+    } else if ($state.REVERT_HEAD | path exists) {
+        "reverting"
+    } else if ($state.BISECT_LOG | path exists) {
+        "bisecting"
+    } else {
+        ""
+    }
+}
+
+# The pastel colors of the git config, as escape sequences.
+const RED = (ansi --escape {fg: "#ffb3b3"})
+const GREEN = (ansi --escape {fg: "#b8e6b8"})
+const BLUE = (ansi --escape {fg: "#b3d9ff"})
+
+# A one-line summary of the branch, its upstream, the stash, and any operation
+# in progress.
+def status-summary [status: record]: nothing -> string {
+    let reset = ansi reset
+    let dim = ansi attr_dimmed
+    let operation = operation-in-progress
+    let detached = $status.head == "(detached)"
+    let head = if $detached {
+        $"detached at ($status.oid | str substring 0..<7)"
+    } else {
+        $status.head
+    }
+    let branch = [
+        $"($BLUE)($head)($reset)"
+        ...(if ($status.upstream | is-empty) { [] } else {
+            [$"($dim)→($reset)" $"($RED)($status.upstream)($reset)"]
+        })
+        ...(if $status.ahead > 0 { [$"↑($status.ahead)"] } else { [] })
+        ...(if $status.behind > 0 { [$"↓($status.behind)"] } else { [] })
+    ] | str join " "
+    [
+        # A detached HEAD is implied by most operations in progress.
+        ...(if $detached and ($operation | is-not-empty) { [] } else { [$branch] })
+        ...(if $status.stash > 0 { [$"stash ($status.stash)"] } else { [] })
+        ...(if ($operation | is-empty) { [] } else { [$"(ansi attr_bold)($operation)($reset)"] })
+    ] | str join $" ($dim)·($reset) "
+}
+
+# `git status` with a compact view of the branch and the changed files, grouped
+# by state, when executed without args.
 @complete external
 export def --wrapped "status" [...args] {
     if ($args | is-not-empty) {
@@ -59,33 +187,43 @@ export def --wrapped "status" [...args] {
         return
     }
 
-    let git_dir = ^git rev-parse --git-dir | str trim
-    let rebase_merge = [$git_dir rebase-merge] | path join
-    let rebase_apply = [$git_dir rebase-apply] | path join
+    let status = parse-status
+    let reset = ansi reset
+    let changed = $status.entries | where kind == changed
+    let groups = [
+        {
+            name: unmerged
+            color: $RED
+            entries: ($status.entries | where kind == unmerged | insert code { $in.xy })
+        }
+        {
+            name: staged
+            color: $GREEN
+            entries: ($changed | insert code { $in.xy | str substring 0..0 } | where code != ".")
+        }
+        {
+            name: unstaged
+            color: $RED
+            entries: ($changed | insert code { $in.xy | str substring 1..1 } | where code != ".")
+        }
+        {
+            name: untracked
+            color: $RED
+            entries: ($status.entries | where kind == untracked | insert code "?")
+        }
+    ] | where { $in.entries | is-not-empty }
 
-    let header_args = if ($rebase_merge | path exists) {
-        let head_name = open ([$rebase_merge head-name] | path join) | str trim | str replace "refs/heads/" ""
-        let onto_short = open ([$rebase_merge onto] | path join) | str trim | ^git rev-parse --short $in | str trim
-        let done = open ([$rebase_merge done] | path join) | lines | compact --empty | length
-        let todo = open ([$rebase_merge git-rebase-todo] | path join) | lines | where { not ($in | str starts-with "#") and ($in | is-not-empty) } | length
-        [--header $"rebasing ($head_name) onto ($onto_short) \(($done)/($done + $todo)\)"]
-    } else if ($rebase_apply | path exists) {
-        let next = open ([$rebase_apply next] | path join) | str trim
-        let last = open ([$rebase_apply last] | path join) | str trim
-        [--header $"rebase in progress \(($next)/($last)\)"]
-    } else {
-        []
+    let sections = $groups | each {|group|
+        [
+            $"(ansi attr_bold)($group.name)($reset)"
+            ...($group.entries | each {|entry|
+                let path = if ($entry.orig | is-empty) { $entry.path } else { $"($entry.orig) → ($entry.path)" }
+                $"  ($group.color)($entry.code | fill --width 2) ($path)($reset)"
+            })
+        ] | str join (char newline)
     }
 
-    ^git status --short -uall
-    | (
-        ^fzf ...$GIT_FZF_OPTS ...$header_args
-        --ansi
-        --bind "start:change-prompt(status ❯ )+reload(fzf-internal-git-status-list)"
-        --bind "tab:transform(fzf-internal-git-status-toggle-stage {})"
-        --preview "fzf-internal-git-status-preview {}"
-    )
-    | ignore
+    [(status-summary $status) ...$sections] | str join $"(char newline)(char newline)"
 }
 
 # `git diff` with a nice fzf view of changed files when executed without args.
