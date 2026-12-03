@@ -116,17 +116,17 @@
   "terminal.integrated.env.linux": {
     "EDITOR": "code --wait"
   },
+    "terminal.integrated.env.osx": {
+    "EDITOR": "code --wait"
+  },
   "terminal.integrated.profiles.linux": {
     "nu": {
-      "path": "${env:HOME}/.cargo/bin/nu"
+      "path": "nu"
     }
-  },
-  "terminal.integrated.env.osx": {
-    "EDITOR": "code --wait"
   },
   "terminal.integrated.profiles.osx": {
     "nu": {
-      "path": "${env:HOME}/.cargo/bin/nu"
+      "path": "nu"
     }
   },
   "terminal.integrated.fontFamily": "Cascadia Code",
