@@ -45,6 +45,10 @@
 [core]
 	pager = bat --paging=always --color=never --pager "'less --RAW-CONTROL-CHARS --quit-if-one-screen --no-init --mouse'"
 
+	# Cache directory mtimes in the index so that the scan for untracked files
+	# can skip unchanged directories. This matters in large repositories.
+	untrackedCache = true
+
 [diff]
 	algorithm = histogram
 
