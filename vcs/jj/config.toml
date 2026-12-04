@@ -4,8 +4,8 @@
 
   [ui]
   default-command = "status"
-  diff.tool = ["delta"]
+  diff-formatter = ":git"
   pager = "delta"
 
-  [diff]
+  [diff.git]
   context = 10
