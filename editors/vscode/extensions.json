@@ -19,9 +19,9 @@
   "rust-lang.rust-analyzer",
   "sammcleod.ghostty-config-syntax",
   "sumneko.lua",
-  "tamasfe.even-better-toml",
   "thenuprojectcontributors.vscode-nushell-lang",
   "timonwong.shellcheck",
+  "tombi-toml.tombi",
   "waderyan.gitblame",
   "ziglang.vscode-zig",
   "zixuanwang.linkerscript"

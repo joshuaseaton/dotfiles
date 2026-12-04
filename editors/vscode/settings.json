@@ -29,7 +29,7 @@
     "editor.defaultFormatter": "rust-lang.rust-analyzer"
   },
   "[toml]": {
-    "editor.defaultFormatter": "tamasfe.even-better-toml",
+    "editor.defaultFormatter": "tombi-toml.tombi",
     "editor.formatOnSave": false
   },
   "clangd.arguments": [ "-header-insertion=never" ],
@@ -64,9 +64,6 @@
   "editor.renderWhitespace": "boundary",
   "editor.rulers": [ 80 ],
   "editor.showDeprecated": false,
-  "evenBetterToml.formatter.alignComments": true,
-  "evenBetterToml.formatter.alignEntries": true,
-  "evenBetterToml.formatter.arrayTrailingComma": true,
   "explorer.confirmDelete": false,
   "explorer.confirmDragAndDrop": false,
   "files.associations": {

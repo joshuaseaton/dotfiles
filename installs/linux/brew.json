@@ -44,6 +44,10 @@
     "type": "formula"
   },
   {
+    "name": "tombi",
+    "type": "formula"
+  },
+  {
     "name": "xclip",
     "type": "formula"
   }

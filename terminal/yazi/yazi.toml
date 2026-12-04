@@ -2,5 +2,5 @@
 # Defaults: https://github.com/sxyazi/yazi/blob/main/yazi-config/preset/yazi-default.toml
 
 [mgr]
-ratio = [0, 1, 0] # Single column
+ratio = [0, 1, 0]  # Single column
 sort_dir_first = false

@@ -1,11 +1,11 @@
-  [user]
-  name = "Joshua Seaton"
-  email = "josh.a.seaton@gmail.com"
+[user]
+name = "Joshua Seaton"
+email = "josh.a.seaton@gmail.com"
 
-  [ui]
-  default-command = "status"
-  diff-formatter = ":git"
-  pager = "delta"
+[ui]
+default-command = "status"
+diff-formatter = ":git"
+pager = "delta"
 
-  [diff.git]
-  context = 10
+[diff.git]
+context = 10

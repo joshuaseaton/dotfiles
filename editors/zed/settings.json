@@ -8,6 +8,7 @@
     "html": false,
     "lua": true,
     "nu": true,
+    "tombi": true,
     "toml": true,
     "vscode-dark-modern": true
   },

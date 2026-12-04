@@ -116,6 +116,10 @@
     "type": "cask"
   },
   {
+    "name": "tombi",
+    "type": "formula"
+  },
+  {
     "name": "unnaturalscrollwheels",
     "type": "cask"
   },

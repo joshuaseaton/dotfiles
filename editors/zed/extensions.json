@@ -24,6 +24,12 @@
     "repository": "https://github.com/zed-extensions/nu"
   },
   {
+    "id": "tombi",
+    "name": "Tombi | TOML Toolkit",
+    "description": "🦅  TOML Language Server  🦅",
+    "repository": "https://github.com/tombi-toml/tombi"
+  },
+  {
     "id": "toml",
     "name": "TOML",
     "description": "TOML support.",
