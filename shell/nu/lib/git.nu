@@ -8,12 +8,13 @@ const GIT_FZF_OPTS = [
     --bind "alt-o:ignore"
 ]
 
-# `git log` with a nice fzf view of commits when executed without args. Enter
-# opens the commit in a full-width pager that leaves the mouse to the terminal,
-# so that its text can be selected.
+# `git log` with a nice fzf view of commits when executed without options;
+# revisions and `--`-separated paths are passed along. Enter opens the commit in
+# a full-width pager that leaves the mouse to the terminal, so that its text can
+# be selected.
 @complete external
 export def --wrapped "log" [...args] {
-    if ($args | is-not-empty) {
+    if ($args | any {|arg| $arg starts-with "-" and $arg != "--" }) {
         ^git log ...$args
         return
     }
@@ -21,7 +22,7 @@ export def --wrapped "log" [...args] {
     # The pager's output is sent to the terminal explicitly, since fzf's own
     # output is piped.
     let show = "^git show --stat --patch --color=always {1} | ^less --RAW-CONTROL-CHARS out> /dev/tty"
-    ^git log --pretty=format:"%h %an %s" --no-merges -100
+    ^git log --pretty=format:"%h %an %s" --no-merges -100 ...$args
     | (
         ^fzf ...$GIT_FZF_OPTS
         --no-sort
