@@ -110,7 +110,7 @@ $env.config.keybindings ++= [
                     | reverse
                     | uniq
                     | str join (char newline)
-                    | ^fzf ...$env.FZF_CTRL_R_OPTS
+                    | ^fzf ...$env.FZF_CTRL_R_OPTS --query (commandline)
                     | str trim
                 );
                 if ($result | is-not-empty) { commandline edit --replace $result }
