@@ -13,7 +13,7 @@ use clipboard.nu
 use df.nu
 use dict.nu
 use file.nu
-use git.nu
+use git.nu *  # See the module for why this is a glob import.
 use go.nu
 use into.nu
 use pipx.nu

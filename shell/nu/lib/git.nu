@@ -1,4 +1,8 @@
 # Git operations via fzf.
+#
+# The commands are named in full (e.g., "git log") and are to be imported with
+# `use git.nu *`: the external completer is given the name of the command as
+# defined, and so would not see the "git" of a `log` imported as `git log`.
 
 const GIT_FZF_OPTS = [
     --no-info
@@ -13,7 +17,7 @@ const GIT_FZF_OPTS = [
 # a full-width pager that leaves the mouse to the terminal, so that its text can
 # be selected.
 @complete external
-export def --wrapped "log" [...args] {
+export def --wrapped "git log" [...args] {
     if ($args | any {|arg| $arg starts-with "-" and $arg != "--" }) {
         ^git log ...$args
         return
@@ -35,7 +39,7 @@ export def --wrapped "log" [...args] {
 
 # `git stash` with a nice fzf view of stashes when executed with only "list".
 @complete external
-export def --wrapped "stash" [...args] {
+export def --wrapped "git stash" [...args] {
     if ($args != [list]) {
         ^git stash ...$args
         return
@@ -183,7 +187,7 @@ def status-summary [status: record]: nothing -> string {
 # `git status` with a compact view of the branch and the changed files, grouped
 # by state, when executed without args.
 @complete external
-export def --wrapped "status" [...args] {
+export def --wrapped "git status" [...args] {
     if ($args | is-not-empty) {
         ^git status ...$args
         return
@@ -231,7 +235,7 @@ export def --wrapped "status" [...args] {
 # `git add` with a nice fzf view for staging and unstaging changed files when
 # executed without args.
 @complete external
-export def --wrapped "add" [...args] {
+export def --wrapped "git add" [...args] {
     if ($args | is-not-empty) {
         ^git add ...$args
         return
@@ -257,7 +261,7 @@ export def --wrapped "add" [...args] {
 
 # `git diff` with a nice fzf view of changed files when executed without args.
 @complete external
-export def --wrapped "diff" [...args] {
+export def --wrapped "git diff" [...args] {
     if ($args | is-not-empty) {
         ^git diff ...$args
         return
@@ -278,7 +282,7 @@ export def --wrapped "diff" [...args] {
 # `git branch` with a nice fzf view of available branches when executed
 # without args.
 @complete external
-export def --wrapped "branch" [...args] {
+export def --wrapped "git branch" [...args] {
     if ($args | is-not-empty) {
         ^git branch ...$args
         return
