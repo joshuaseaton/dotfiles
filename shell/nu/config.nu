@@ -144,6 +144,16 @@ $env.config.keybindings ++= [
         mode: [emacs, vi_normal, vi_insert]
         event: { edit: insertnewline }
     }
+    {
+        # Ctrl+C erases the typed command line in place. Reedline's own CtrlC
+        # event exits the read without repainting, which leaves the abandoned
+        # text on screen, so it is deliberately not sent here.
+        name: clear_commandline
+        modifier: control
+        keycode: char_c
+        mode: [emacs, vi_normal, vi_insert]
+        event: { edit: clear }
+    }
 ]
 
 let carapace_completer = {|place|
