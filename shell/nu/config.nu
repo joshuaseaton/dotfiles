@@ -158,7 +158,7 @@ $env.config.keybindings ++= [
     }
 ]
 
-let carapace_completer = {|place|
+let carapace_completer = {|spans: list<string>|
     load-env {
         CARAPACE_SHELL_BUILTINS: (
             help commands
@@ -178,15 +178,37 @@ let carapace_completer = {|place|
         )
     }
 
-    # Module subcommands arrive as a single span (e.g., "git log").
-    # Split them so carapace sees individual words.
-    let spans = $place.command | each { split row " " } | flatten
-
     carapace $spans.0 nushell ...$spans | from json
 }
 
+# Offers branches in the order of git's `branch.sort`. As with carapace, the
+# values are given a trailing space, and a description so that the menu lists
+# one per line.
+let git_branch_completer = {|spans: list<string>|
+    ^git branch --format "%(refname:short)%09%(subject)"
+    | complete
+    | get stdout
+    | lines
+    | where $it !~ '^\(HEAD detached'  # not a branch
+    | where $it starts-with ($spans | last)
+    | parse "{value}\t{description}"
+    | update value { $in + " " }
+}
+
 $env.config.completions.algorithm = "fuzzy"  # fuzzy match instead of prefix-only
-$env.config.completions.external.completer = $carapace_completer
+$env.config.completions.external.completer = {|place|
+    # Module subcommands arrive as a single span (e.g., "git log").
+    # Split them so the completers see individual words.
+    let spans = $place.command | each { split row " " } | flatten
+
+    let completer = match ($spans | first 2) {
+        # Flags are always left to carapace.
+        _ if ($spans | last) starts-with "-" => $carapace_completer
+        [git checkout] | [git switch] | [git branch] => $git_branch_completer
+        _ => $carapace_completer
+    }
+    do $completer $spans
+}
 $env.config.completions.persistent_menus = true  # keep the menu open while erasing
 
 def create-left-prompt []: nothing -> string {
