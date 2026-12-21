@@ -3,6 +3,7 @@
 #
 
 use lib/clipboard.nu
+use lib/git-status.nu
 
 const DEFAULT_STATE = {hidden: false, open: false}
 
@@ -68,38 +69,14 @@ export def fzf-internal-toggle-open []: nothing -> string {
     $"change-prompt<($new_prompt)>"
 }
 
-# The changed files, parsed from `git status --porcelain -z`, as a table of
-# - xy: the two-character status, X for the index and Y for the working tree,
-#   with "." for unmodified;
-# - path: the path relative to the repository root;
-# - orig: the original path of a rename or copy, and empty otherwise.
-def git-changed-files []: nothing -> table<xy: string, path: string, orig: string> {
-    # Every record is NUL-terminated, and that of a rename or copy is followed
-    # by a second one giving the original path.
-    let fields = ^git status --porcelain -z -uall | split row (char nul) | where { is-not-empty }
-    mut files = []
-    mut i = 0
-    while $i < ($fields | length) {
-        let field = $fields | get $i
-        $i += 1
-        let xy = $field | str substring 0..1 | str replace --all " " "."
-        mut orig = ""
-        if ("R" in $xy) or ("C" in $xy) {
-            $orig = $fields | get $i
-            $i += 1
-        }
-        $files ++= [{xy: $xy, path: ($field | str substring 3..), orig: $orig}]
-    }
-    $files
-}
-
 # List the changed files for the `git add` picker as tab-separated lines of the
 # form `<XY> <path> <original path> <display>`, where the first three fields
-# are those of `git-changed-files` and are passed back to the callbacks below,
+# are those of `git-status` and are passed back to the callbacks below,
 # and the display is in the short format of `git status` with staged files
 # italicized.
 export def fzf-internal-git-add-list []: nothing -> string {
-    git-changed-files
+    git-status --all-untracked
+    | get entries
     | sort-by path
     | each {|file|
         let path = if ($file.orig | is-empty) { $file.path } else { $"($file.orig) -> ($file.path)" }

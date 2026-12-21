@@ -203,8 +203,8 @@ def create-left-prompt []: nothing -> string {
     $path_segment | str replace --all (char path_sep) $"($separator_color)(char path_sep)($path_color)"
 }
 
-# The exit code of the last command (if non-zero), the git branch or rebase
-# state, and the time.
+# The exit code of the last command (if non-zero), the git branch or rebase or
+# bisect state, and the time.
 def create-right-prompt []: nothing -> string {
     let time_segment = ([
         (ansi reset)
@@ -229,13 +229,17 @@ def create-right-prompt []: nothing -> string {
         let context = if ($branch | is-empty) {
             let first = ^git branch | lines | first
             let detached = $first | parse "* (HEAD detached {at_or_from} {name})"
+            let rebasing = $first | parse "* (no branch, rebasing {branch})"
+            let bisecting = $first | parse "* (no branch, bisect started on {branch})"
             if ($detached | is-not-empty) {
                 $detached.name.0
+            } else if ($rebasing | is-not-empty) {
+                $rebasing.branch.0 + " (rebasing)"
+            } else if ($bisecting | is-not-empty) {
+                $bisecting.branch.0 + " (bisecting)"
             } else {
-                let rebasing = $first
-                    | parse "* (no branch, rebasing {branch})"
-                    | get branch.0
-                $rebasing + " (rebasing)"
+                # Git does not name a detached HEAD that has no reflog.
+                ^git rev-parse --short HEAD
             }
         } else {
             $branch

@@ -4,6 +4,8 @@
 # `use git.nu *`: the external completer is given the name of the command as
 # defined, and so would not see the "git" of a `log` imported as `git log`.
 
+use git-status.nu
+
 const GIT_FZF_OPTS = [
     --no-info
     --preview-window noinfo
@@ -54,67 +56,6 @@ export def --wrapped "git stash" [...args] {
     if ($line | is-not-empty) {
         let stash = $line | split row " " | first
         commandline edit --append $stash
-    }
-}
-
-# The working tree status, parsed from `git status --porcelain=v2`.
-#
-# Each entry has
-# - kind: one of "changed", "unmerged", or "untracked";
-# - xy: the two-character status, X for the index and Y for the working tree,
-#   with "." for unmodified and "??" for untracked;
-# - path: the path relative to the repository root;
-# - orig: the original path of a rename or copy, and empty otherwise.
-def parse-status []: nothing -> record {
-    let result = ^git status --porcelain=v2 --branch --show-stash -z | complete
-    if $result.exit_code != 0 {
-        error make --unspanned {msg: ($result.stderr | str trim)}
-    }
-
-    # Every record is NUL-terminated, and that of a rename or copy is followed
-    # by a second one giving the original path.
-    let fields = $result.stdout | split row (char nul) | where { is-not-empty }
-    mut headers = {}
-    mut entries = []
-    mut i = 0
-    while $i < ($fields | length) {
-        let field = $fields | get $i
-        $i += 1
-        match ($field | str substring 0..0) {
-            "#" => {
-                let [_, $key, $value] = $field | split row " " --number 3
-                $headers = $headers | insert $key $value
-            }
-            "1" => {
-                let [_, $xy, .., $path] = $field | split row " " --number 9
-                $entries ++= [{kind: changed, xy: $xy, path: $path, orig: ""}]
-            }
-            "2" => {
-                let [_, $xy, .., $path] = $field | split row " " --number 10
-                $entries ++= [{kind: changed, xy: $xy, path: $path, orig: ($fields | get $i)}]
-                $i += 1
-            }
-            "u" => {
-                let [_, $xy, .., $path] = $field | split row " " --number 11
-                $entries ++= [{kind: unmerged, xy: $xy, path: $path, orig: ""}]
-            }
-            "?" => {
-                $entries ++= [{kind: untracked, xy: "??", path: ($field | str substring 2..), orig: ""}]
-            }
-            _ => {}
-        }
-    }
-
-    # `branch.ab` is absent when there is no upstream or it is gone.
-    let [$ahead, $behind] = $headers | get --optional "branch.ab" | default "+0 -0" | split row " "
-    {
-        head: ($headers | get "branch.head")
-        oid: ($headers | get "branch.oid")
-        upstream: ($headers | get --optional "branch.upstream" | default "")
-        ahead: ($ahead | str substring 1.. | into int)
-        behind: ($behind | str substring 1.. | into int)
-        stash: ($headers | get --optional "stash" | default "0" | into int)
-        entries: $entries
     }
 }
 
@@ -193,7 +134,7 @@ export def --wrapped "git status" [...args] {
         return
     }
 
-    let status = parse-status
+    let status = git-status
     let reset = ansi reset
     let changed = $status.entries | where kind == changed
     let groups = [
@@ -241,6 +182,9 @@ export def --wrapped "git add" [...args] {
         return
     }
 
+    # The listed paths are relative to the repository root.
+    cd (^git rev-parse --show-toplevel)
+
     let operation = operation-in-progress
     let header_args = if ($operation | is-empty) { [] } else { [--header $operation] }
 
@@ -266,13 +210,33 @@ export def --wrapped "git diff" [...args] {
         ^git diff ...$args
         return
     }
-    let result = ^git diff --name-only
+
+    # The listed paths are relative to the repository root, while the result is
+    # to be relative to the original directory.
+    let original_dir = $env.PWD | path expand
+    let root = ^git rev-parse --show-toplevel
+    cd $root
+
+    let changed = ^git diff --name-only | lines
+    let selection = $changed
+        | str join (char newline)
         | (
             ^fzf ...$GIT_FZF_OPTS
             --bind "start:change-prompt(diff ❯ )"
             --preview "git diff --color=always -- {}"
         )
         | str trim
+    let result = $selection
+        | lines
+        | each {|line|
+            # Escape gives the query instead of a path.
+            if $line in $changed {
+                $root | path join $line | path relative-to $original_dir --walk-up
+            } else {
+                $line
+            }
+        }
+        | str join (char newline)
     if ($result | is-not-empty) {
         commandline edit --append $result
     }
