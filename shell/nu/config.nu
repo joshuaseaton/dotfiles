@@ -80,10 +80,12 @@ $env.config.color_config = {
     shape_variable: $PURPLE_PASTEL
     shape_vardecl: $PURPLE_PASTEL
 }
+$env.config.auto_pairs.enable = true
 $env.config.footer_mode = "always"
 $env.config.history.file_format = "sqlite"
 $env.config.history.isolation = true
 $env.config.ls.use_ls_colors = false
+$env.config.max_last_result_size = 10mb  # retain the last output in `$ans.last`
 $env.config.rm.always_trash = true  # `rm --permanent` to actually delete
 $env.config.show_banner = false
 $env.config.status_line.enable = false
@@ -180,15 +182,6 @@ let carapace_completer = {|place|
     # Split them so carapace sees individual words.
     let spans = $place.command | each { split row " " } | flatten
 
-    # If the current command is an alias, get its expansion.
-    let expanded_alias = (scope aliases | where name == $spans.0 | $in.0?.expansion?)
-
-    let spans = (if $expanded_alias != null {
-        $spans | skip 1 | prepend ($expanded_alias | split row " " | take 1)
-    } else {
-        $spans
-    })
-
     carapace $spans.0 nushell ...$spans | from json
 }
 
@@ -255,13 +248,9 @@ def create-right-prompt []: nothing -> string {
     | str join (char space)
 }
 
-$env.PROMPT_COMMAND = {|| create-left-prompt }
-$env.PROMPT_COMMAND_RIGHT = {|| create-right-prompt }
-$env.PROMPT_INDICATOR = {|| $"(ansi white) ❯ " }
-
-# Drop the right prompt from command lines once they have run, which keeps the
-# scrollback clean for copying.
-$env.TRANSIENT_PROMPT_COMMAND_RIGHT = ""
+$env.config.prompt.left = {|| create-left-prompt }
+$env.config.prompt.right = {|| create-right-prompt }
+$env.config.prompt.indicator = $"(ansi white) ❯ "
 
 const DOTFILES = ([$nu.home-dir .dotfiles] | path join)
 

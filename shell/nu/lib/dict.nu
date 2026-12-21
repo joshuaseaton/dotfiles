@@ -12,6 +12,7 @@ export def main [
     match $result.status {
         200 => {}
         404 => { error make --unspanned $"Unknown entry: \"($words | str join ' ')\"" }
+        null => { error make --unspanned $"Request failed: ($result.error)" }
         $code => { error make --unspanned $"HTTP error: ($code)" }
     }
     let body = $result.body

@@ -82,21 +82,21 @@ def parse-status []: nothing -> record {
         $i += 1
         match ($field | str substring 0..0) {
             "#" => {
-                let parts = $field | split row " " --number 3
-                $headers = $headers | insert $parts.1 $parts.2
+                let [_, $key, $value] = $field | split row " " --number 3
+                $headers = $headers | insert $key $value
             }
             "1" => {
-                let parts = $field | split row " " --number 9
-                $entries ++= [{kind: changed, xy: $parts.1, path: $parts.8, orig: ""}]
+                let [_, $xy, .., $path] = $field | split row " " --number 9
+                $entries ++= [{kind: changed, xy: $xy, path: $path, orig: ""}]
             }
             "2" => {
-                let parts = $field | split row " " --number 10
-                $entries ++= [{kind: changed, xy: $parts.1, path: $parts.9, orig: ($fields | get $i)}]
+                let [_, $xy, .., $path] = $field | split row " " --number 10
+                $entries ++= [{kind: changed, xy: $xy, path: $path, orig: ($fields | get $i)}]
                 $i += 1
             }
             "u" => {
-                let parts = $field | split row " " --number 11
-                $entries ++= [{kind: unmerged, xy: $parts.1, path: $parts.10, orig: ""}]
+                let [_, $xy, .., $path] = $field | split row " " --number 11
+                $entries ++= [{kind: unmerged, xy: $xy, path: $path, orig: ""}]
             }
             "?" => {
                 $entries ++= [{kind: untracked, xy: "??", path: ($field | str substring 2..), orig: ""}]
@@ -106,13 +106,13 @@ def parse-status []: nothing -> record {
     }
 
     # `branch.ab` is absent when there is no upstream or it is gone.
-    let ab = $headers | get --optional "branch.ab" | default "+0 -0" | split row " "
+    let [$ahead, $behind] = $headers | get --optional "branch.ab" | default "+0 -0" | split row " "
     {
         head: ($headers | get "branch.head")
         oid: ($headers | get "branch.oid")
         upstream: ($headers | get --optional "branch.upstream" | default "")
-        ahead: ($ab.0 | str substring 1.. | into int)
-        behind: ($ab.1 | str substring 1.. | into int)
+        ahead: ($ahead | str substring 1.. | into int)
+        behind: ($behind | str substring 1.. | into int)
         stash: ($headers | get --optional "stash" | default "0" | into int)
         entries: $entries
     }

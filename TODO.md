@@ -26,5 +26,4 @@
 
 - zellij: ability to open last detached session or open a new one
 - nushell: option to keep view at beginning of output
-- nushell: match block with multiple patterns
 - nushell: `$record | sort` should be recursive for inner records?

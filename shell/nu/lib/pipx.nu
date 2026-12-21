@@ -1,5 +1,5 @@
-# `pipx list` as a table of the installed packages when its output is used by
-# Nushell (e.g., piped into another command), and as-is otherwise.
+# `pipx list` as a table of the installed packages when its output is shown in
+# the terminal or used by Nushell. Use `^pipx list` for pipx's own output.
 @structured [--json] {
     from json
     | get venvs
