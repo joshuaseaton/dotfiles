@@ -2,7 +2,7 @@
 # An alternate config used internally in the definition of fzf bindings.
 #
 
-use lib/clipboard.nu
+use lib/clip.nu
 use lib/git-status.nu
 
 const DEFAULT_STATE = {hidden: false, open: false}
@@ -40,7 +40,7 @@ export def fzf-internal-dispatch-enter []: nothing -> string {
     let command = if $state.open {
         $"^($env.EDITOR | split words | first) {+}"
     } else {
-        "[{+}] | str join (char newline) | clipboard"
+        "[{+}] | str join (char newline) | clip copy"
     }
     $"become<($command)>"
 }

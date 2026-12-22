@@ -9,7 +9,7 @@
 use boc.nu
 use brew.nu
 use cargo.nu
-use clipboard.nu
+use clip.nu
 use df.nu
 use dict.nu
 use file.nu
