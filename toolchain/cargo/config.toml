@@ -1,8 +1,12 @@
-[net]
-# Fetch git dependencies with the git CLI. Cargo's built-in libgit2 transport
-# can only authenticate over SSH via ssh-agent. On the other hand, the CLI
-# honors ~/.ssh identities directly.
-git-fetch-with-cli = true
+[install]
+profile = "tool"
+
+# Installed tools are optimized for speed at the cost of compile time: for nu,
+# this was ~10% faster on interpreter-heavy work, but ~2.5x slower to build.
+[profile.tool]
+inherits = "release"
+lto = true
+codegen-units = 1
 
 [unstable]
 json-target-spec = true

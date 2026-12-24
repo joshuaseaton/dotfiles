@@ -55,11 +55,13 @@ let rustc_version_before = rustc-version
 ^rustup update
 let rustc_version_after = rustc-version
 
+# TODO(https://github.com/nabijaczleweli/cargo-update/issues/355): This bug
+# prevents `--recursive-jobs` without a value from working.
 if $rustc_version_after == $rustc_version_before {
-    ^cargo install-update --locked --all
+    ^cargo install-update --recursive-jobs (sys cpu | length) --all
 } else {
     log info $"New version of rustc; recompiling installations: \(($rustc_version_before) -> ($rustc_version_after)\)..."
-    ^cargo install-update --force --locked --all
+    ^cargo install-update --recursive-jobs (sys cpu | length) --force --all
 }
 
 cargo installed | get name | to json | save --force cargo.json

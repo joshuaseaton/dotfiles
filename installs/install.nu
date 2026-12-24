@@ -32,7 +32,7 @@ if (which brew | is-not-empty) {
 let cargo_installed = cargo installed | get name
 for crate in (open cargo.json | where $it not-in $cargo_installed) {
     log info $"Installing crate: ($crate)"
-    ^cargo install --locked $crate
+    ^cargo install $crate
 }
 
 # Go binaries.
